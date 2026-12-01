@@ -65,16 +65,13 @@ function spawn(){
   if(!minion&&wave>=5&&rnd()<.4){th.splice(rnd()*(th.length+1)|0,0,{a:(rnd()*8|0)*45,f:true,el:0,W:0});}
   const base=M.max(.55,1.5-.1*(wave-1))*(on('focus')?1.2:1);
   th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
-  E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion};
+  const kind=minion?'minion':(kills%2===0?'motherSpider':'rui');
+  E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion,kind};
 
   // Secret companion: only regular demons can have one
-  if(!minion&&wave>=3&&rnd()<.25){let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
-    E.partner={th:[{
-        a,f:false,el:0,
-        W:M.max(.55,base*.78)
-      }],
-      i:0,hit:0,sp:0,sa:0,
-      minion:false};
+  if(!minion&&wave>=3&&rnd()<.25){
+    let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
+    E.partner={th:[{a,f:false,el:0,W:M.max(.55,base*.78)}],i:0,hit:0,sp:0,sa:0,minion:false};
     E.partnerFade=0;}
   burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
 function next(){E.i++;if(E.i>=E.th.length){E.sp=0;if(E.hit>0){E.ph='dead';kills++;burst(cx,cy,30,BLD().c,520);ring(BLD().c,500,cx,cy+sz*.9);if(kills%5===0){wave++;const b=5+wave;coin(b);text('WAVE '+wave+'  +'+b+'🪙',TH[S.theme].a2)}}else E.ph='gone'}else sTense()}
@@ -196,15 +193,174 @@ function drawMinion(x,y,s,T){
 
   g.restore();
 }
+
+function drawMotherSpider(x,y,s,T){
+  g.save();
+
+  // Flowing pale-lavender silhouette
+  g.fillStyle='#21152b';
+  g.strokeStyle='#c99bdf';
+  g.lineWidth=s*.025;
+  g.lineJoin='round';
+
+  // Web-like limbs behind the body
+  g.beginPath();
+  for(let i=0;i<4;i++){const side=i<2?-1:1;const level=i%2;const sy=y+s*(.05+level*.3);
+  g.moveTo(x+side*s*.22,sy);
+  g.quadraticCurveTo(x+side*s*.68,sy-s*.35,x+side*s*.8,sy+s*.35);}
+  g.stroke();
+
+  // Long, flowing lower silhouette
+  g.beginPath();
+  g.moveTo(x-s*.3,y-s*.05);
+  g.quadraticCurveTo(x-s*.48,y+s*.45,x-s*.35,y+s*.85);
+  g.lineTo(x,y+s*.7);
+  g.lineTo(x+s*.35,y+s*.85);
+  g.quadraticCurveTo(x+s*.48,y+s*.45,x+s*.3,y-s*.05);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Head and hair
+  g.beginPath();
+  g.ellipse(x,y-s*.38,s*.27,s*.34,0,0,TAU);
+  g.fill();g.stroke();
+  g.beginPath();
+  g.moveTo(x-s*.25,y-s*.42);
+  g.quadraticCurveTo(x-s*.42,y-s*.95,x-s*.1,y-s*.83);
+  g.quadraticCurveTo(x+s*.28,y-s*.98,x+s*.3,y-s*.35);
+  g.lineTo(x+s*.2,y-s*.05);g.lineTo(x+s*.12,y-s*.45);
+  g.lineTo(x-s*.05,y-s*.12);g.lineTo(x-s*.13,y-s*.48);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Six eerie eyes
+  g.fillStyle='#ff8bcf';g.shadowColor='#ff4ca7';g.shadowBlur=13;
+
+  for(let i=0;i<3;i++){const yy=y-s*(.43-i*.1);for(const side of[-1,1]){
+      g.beginPath();
+      g.ellipse(x+side*s*(.09+i*.035),yy,s*.035,s*.023,side*.15,0,TAU);
+      g.fill();}}
+
+  // Web markings
+  g.shadowBlur=0;
+  g.strokeStyle='#e8b5ed';
+  g.lineWidth=s*.012;
+  g.beginPath();
+  g.moveTo(x,y-s*.1);
+  g.lineTo(x-s*.12,y+s*.18);
+  g.moveTo(x,y-s*.1);
+  g.lineTo(x+s*.12,y+s*.18);
+  g.moveTo(x-s*.12,y+s*.18);
+  g.quadraticCurveTo(x,y+s*.12,x+s*.12,y+s*.18);
+  g.stroke();
+
+  g.restore();
+}
+
+function drawRui(x,y,s,T){
+  g.save();
+
+  // Pale, sharp silhouette
+  g.fillStyle='#e7e4eb';
+  g.strokeStyle='#a92f45';
+  g.lineWidth=s*.025;
+  g.lineJoin='round';
+
+  // Narrow body
+  g.beginPath();
+  g.moveTo(x-s*.22,y-s*.05);
+  g.lineTo(x-s*.34,y+s*.55);
+  g.lineTo(x-s*.22,y+s*.82);
+  g.lineTo(x+s*.22,y+s*.82);
+  g.lineTo(x+s*.34,y+s*.55);
+  g.lineTo(x+s*.22,y-s*.05);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Head
+  g.beginPath();
+  g.ellipse(x,y-s*.38,s*.27,s*.34,0,0,TAU);
+  g.fill();
+  g.stroke();
+
+  // White hair
+  g.beginPath();
+  g.moveTo(x-s*.27,y-s*.4);
+  g.quadraticCurveTo(x-s*.35,y-s*.95,x,y-s*.82);
+  g.quadraticCurveTo(x+s*.38,y-s*.9,x+s*.28,y-s*.35);
+  g.lineTo(x+s*.12,y-s*.08);
+  g.lineTo(x+s*.05,y-s*.47);
+  g.lineTo(x-s*.08,y-s*.1);
+  g.lineTo(x-s*.13,y-s*.48);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Cold red eyes
+  g.fillStyle='#b51e3b';
+  g.shadowColor='#ff254d';
+  g.shadowBlur=12;
+  g.fillRect(x-s*.13,y-s*.43,s*.075,s*.04);
+  g.fillRect(x+s*.055,y-s*.43,s*.075,s*.04);
+
+  // Red spider markings
+  g.shadowBlur=0;
+  g.strokeStyle='#b51e3b';
+  g.lineWidth=s*.018;
+  g.beginPath();
+  g.moveTo(x-s*.18,y-s*.12);
+  g.lineTo(x-s*.1,y+s*.18);
+  g.lineTo(x,y+s*.28);
+  g.lineTo(x+s*.1,y+s*.18);
+  g.lineTo(x+s*.18,y-s*.12);
+  g.stroke();
+
+  g.restore();
+}
+
 function demon(x,y,s,T){
-  if(E&&E.minion){drawMinion(x,y,s*.46,T);return;}
-  const k=P.skin||'oni';if(k!=='oni')return demonX(k,x,y,s,T);
-  g.fillStyle=T.fg;g.strokeStyle=T.ac;g.lineWidth=2;g.beginPath();
-  g.ellipse(x,y+s*.3,s*.42,s*.62,0,0,TAU);g.moveTo(x+s*.22,y-s*.5);g.arc(x,y-s*.5,s*.22,0,TAU);
-  g.moveTo(x-s*.18,y-s*.62);g.lineTo(x-s*.3,y-s*1);g.lineTo(x-s*.05,y-s*.68);
-  g.moveTo(x+s*.18,y-s*.62);g.lineTo(x+s*.3,y-s*1);g.lineTo(x+s*.05,y-s*.68);
-  g.fill();g.stroke();g.fillStyle=T.a2;g.shadowColor=T.a2;g.shadowBlur=10;
-  g.fillRect(x-s*.12,y-s*.54,s*.07,s*.04);g.fillRect(x+s*.05,y-s*.54,s*.07,s*.04);g.shadowBlur=0;
+  if(E&&E.minion){
+    drawMinion(x,y,s*.46,T);
+    return;
+  }
+
+  if(E&&E.kind==='motherSpider'){
+    drawMotherSpider(x,y,s,T);
+    return;
+  }
+
+  if(E&&E.kind==='rui'){
+    drawRui(x,y,s,T);
+    return;
+  }
+
+  const k=P.skin||'oni';
+  if(k!=='oni')return demonX(k,x,y,s,T);
+
+  g.fillStyle=T.fg;
+  g.strokeStyle=T.ac;
+  g.lineWidth=2;
+  g.beginPath();
+  g.ellipse(x,y+s*.3,s*.42,s*.62,0,0,TAU);
+  g.moveTo(x+s*.22,y-s*.5);
+  g.arc(x,y-s*.5,s*.22,0,TAU);
+  g.moveTo(x-s*.18,y-s*.62);
+  g.lineTo(x-s*.3,y-s*1);
+  g.lineTo(x-s*.05,y-s*.68);
+  g.moveTo(x+s*.18,y-s*.62);
+  g.lineTo(x+s*.3,y-s*1);
+  g.lineTo(x+s*.05,y-s*.68);
+  g.fill();
+  g.stroke();
+  g.fillStyle=T.a2;
+  g.shadowColor=T.a2;
+  g.shadowBlur=10;
+  g.fillRect(x-s*.12,y-s*.54,s*.07,s*.04);
+  g.fillRect(x+s*.05,y-s*.54,s*.07,s*.04);
+  g.shadowBlur=0;
 }
 /* Alternate demon silhouettes (store skins) */
 function demonX(k,x,y,s,T){
@@ -333,7 +489,14 @@ function draw(){
   }
 }
   g.globalAlpha=1;
-  if(sw){g.strokeStyle=T.ac;g.lineWidth=3;g.globalAlpha=.7;g.beginPath();g.moveTo(sw.x0,sw.y0);g.lineTo(sw.x1,sw.y1);g.stroke();g.globalAlpha=1}
+  if(sw){g.strokeStyle=T.ac;
+         g.lineWidth=3;
+         g.globalAlpha=.7;
+         g.beginPath();
+         g.moveTo(sw.x0,sw.y0);
+         g.lineTo(sw.x1,sw.y1);
+         g.stroke();
+         g.globalAlpha=1}
   g.textAlign='center';g.font='700 28px system-ui,sans-serif';
   for(const f of fl){g.globalAlpha=1-f.t;g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-f.t*40)}g.globalAlpha=1;
   g.restore();
@@ -491,10 +654,13 @@ if(E.ph!=='th')return;
 
     g.stroke();
   }else{
-    g.strokeStyle=T.ac;
-    g.shadowColor=T.ac;
+    const spider=E.kind==='motherSpider';
+    const rui=E.kind==='rui';
+   
+    g.strokeStyle=spider?'#d99be9':rui?'#c52d4b':T.ac;
+    g.shadowColor=g.strokeStyle;
     g.shadowBlur=18;
-    g.lineWidth=3+(1-p)*2;
+    g.lineWidth=(spider?4:rui?2.2:3)+(1-p)*2;
 
     const v=M.sin(tm*70)*p*6;
     const tipX=cx+d[0]*L;
