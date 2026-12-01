@@ -289,9 +289,74 @@ function drawEnemy(T){
     [1,-1].forEach(sg=>{const n=[-d[1]*sg,d[0]*sg];g.save();g.globalAlpha=1-k;g.beginPath();
       g.moveTo(cx-d[0]*B,cy-d[1]*B);g.lineTo(cx+d[0]*B,cy+d[1]*B);g.lineTo(cx+d[0]*B+n[0]*B,cy+d[1]*B+n[1]*B);g.lineTo(cx-d[0]*B+n[0]*B,cy-d[1]*B+n[1]*B);g.closePath();g.clip();
       g.translate(n[0]*k*50,n[1]*k*50);demon(cx,cy,sz,T);g.restore()});return}
-  if(E.ph==='in'){ // speed lines + dash afterimages
-    g.strokeStyle=T.ac;g.lineWidth=2;for(let i=0;i<8;i++){g.globalAlpha=.3;const yy=cy+(rnd()-.5)*sz*1.6,xx=x+E.sx*sz*.4;g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+E.sx*(60+rnd()*120),yy);g.stroke()}
-    for(let i=1;i<=4;i++){g.globalAlpha=.4/i;demon(x+E.sx*i*sz*.22,cy,sz,T)}g.globalAlpha=1}
+  if(E.ph==='in'){
+  const k=M.min(1,E.t/E.dur);
+
+  g.save();
+
+  // Soft shadow beneath the approaching demon
+  g.globalAlpha=.25*k;
+  g.fillStyle='#000';
+  g.beginPath();
+  g.ellipse(x,cy+sz*.78,sz*.48,sz*.12,0,0,TAU);
+  g.fill();
+
+  // Atmospheric glow behind the demon
+  const halo=g.createRadialGradient(x,cy,sz*.1,x,cy,sz*1.15);
+  halo.addColorStop(0,T.ac+'44');
+  halo.addColorStop(1,T.ac+'00');
+  g.globalAlpha=.35*k;
+  g.fillStyle=halo;
+  g.beginPath();
+  g.arc(x,cy,sz*1.15,0,TAU);
+  g.fill();
+
+  // Drifting mist trails
+  g.strokeStyle=T.ac;
+  g.lineWidth=2;
+  for(let i=0;i<5;i++){
+    const yy=cy-sz*.6+i*sz*.3;
+    g.globalAlpha=.12*k;
+    g.beginPath();
+    g.moveTo(x-E.sx*sz*.9,yy);
+    g.quadraticCurveTo(
+      x-E.sx*sz*.35,
+      yy+M.sin(tm*4+i)*12,
+      x+E.sx*sz*.2,
+      yy
+    );
+    g.stroke();
+  }
+
+  // Speed lines
+  g.strokeStyle=T.ac;
+  g.lineWidth=2;
+  for(let i=0;i<8;i++){
+    g.globalAlpha=.3*k;
+    const yy=cy+(rnd()-.5)*sz*1.6;
+    const xx=x+E.sx*sz*.4;
+    g.beginPath();
+    g.moveTo(xx,yy);
+    g.lineTo(xx+E.sx*(60+rnd()*120),yy);
+    g.stroke();
+  }
+
+  // Fading afterimages
+  for(let i=1;i<=4;i++){
+    g.globalAlpha=.35*k/i;
+    demon(x+E.sx*i*sz*.22,cy,sz,T);
+  }
+
+  // Brief expanding arrival ring
+  g.globalAlpha=.2*(1-k);
+  g.strokeStyle=T.a2;
+  g.lineWidth=2;
+  g.beginPath();
+  g.arc(x,cy,sz*(.6+k*.7),0,TAU);
+  g.stroke();
+
+  g.restore();
+}
   g.save();if(E.ph==='gone')g.globalAlpha=1-E.sp/.4;demon(x,cy,sz,T);g.restore();
   if(E.ph!=='th')return;
   const t=E.th[E.i],p=t.el/t.W,r=t.a*M.PI/180,d=[M.cos(r),-M.sin(r)],n=[-d[1],d[0]],L=sz*1.05;
@@ -303,7 +368,7 @@ function drawEnemy(T){
   g.shadowColor=T.ac;
   g.shadowBlur=18;
   g.lineWidth=3+(1-p)*2;
-
+ 
   const v=M.sin(tm*70)*p*6;
   const tipX=cx+d[0]*L;
   const tipY=cy+d[1]*L;
