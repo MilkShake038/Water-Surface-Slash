@@ -66,8 +66,16 @@ function spawn(){
   const base=M.max(.55,1.5-.1*(wave-1))*(on('focus')?1.2:1);
   th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
   E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion};
-  burst(cx+E.sx*W*.5,cy,16,
-    minion?'#91e7bd':TH[S.theme].ac,200);}
+
+  // Secret companion: only regular demons can have one
+  if(!minion&&wave>=3&&rnd()<1){let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
+    E.partner={th:[{
+        a,f:false,el:0,
+        W:M.max(.55,base*.78)
+      }],
+      i:0,hit:0,sp:0,sa:0,
+      minion:false};}
+  burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
 function next(){E.i++;if(E.i>=E.th.length){E.sp=0;if(E.hit>0){E.ph='dead';kills++;burst(cx,cy,30,BLD().c,520);ring(BLD().c,500,cx,cy+sz*.9);if(kills%5===0){wave++;const b=5+wave;coin(b);text('WAVE '+wave+'  +'+b+'🪙',TH[S.theme].a2)}}else E.ph='gone'}else sTense()}
 function coin(n){P.coins+=n;run.coins+=n;sCoin()}
 function hit(t){
@@ -147,62 +155,27 @@ function addTrail(a,crit){
 }
 function drawMinion(x,y,s,T){
   g.save();
-
-  g.fillStyle='#203b37';
-  g.strokeStyle='#91e7bd';
-  g.lineWidth=Math.max(2,s*.025);
-  g.lineJoin='round';
+  g.fillStyle='#203b37';g.strokeStyle='#91e7bd';g.lineWidth=Math.max(2,s*.025);g.lineJoin='round';
 
   // Little pointed ears
-  g.beginPath();
-  g.moveTo(x-s*.2,y-s*.12);
-  g.lineTo(x-s*.48,y-s*.48);
-  g.lineTo(x-s*.43,y+s*.05);
-  g.moveTo(x+s*.2,y-s*.12);
-  g.lineTo(x+s*.48,y-s*.48);
-  g.lineTo(x+s*.43,y+s*.05);
+  g.beginPath();g.moveTo(x-s*.2,y-s*.12);g.lineTo(x-s*.48,y-s*.48);g.lineTo(x-s*.43,y+s*.05);g.moveTo(x+s*.2,y-s*.12);g.lineTo(x+s*.48,y-s*.48);g.lineTo(x+s*.43,y+s*.05);
 
   // Tiny horns
-  g.moveTo(x-s*.16,y-s*.3);
-  g.lineTo(x-s*.2,y-s*.58);
-  g.lineTo(x-s*.04,y-s*.34);
-  g.moveTo(x+s*.16,y-s*.3);
-  g.lineTo(x+s*.2,y-s*.58);
-  g.lineTo(x+s*.04,y-s*.34);
-  g.stroke();
+  g.moveTo(x-s*.16,y-s*.3);g.lineTo(x-s*.2,y-s*.58);g.lineTo(x-s*.04,y-s*.34);g.moveTo(x+s*.16,y-s*.3);g.lineTo(x+s*.2,y-s*.58);g.lineTo(x+s*.04,y-s*.34);g.stroke();
 
   // Body
-  g.beginPath();
-  g.ellipse(x,y+s*.12,s*.34,s*.4,0,0,TAU);
-  g.fill();
-  g.stroke();
+  g.beginPath();g.ellipse(x,y+s*.12,s*.34,s*.4,0,0,TAU);g.fill();g.stroke();
 
   // Glowing eyes
-  g.fillStyle='#b7ffd7';
-  g.shadowColor='#75ffc0';
-  g.shadowBlur=12;
-  g.beginPath();
-  g.ellipse(x-s*.13,y-s*.04,s*.055,s*.085,-.2,0,TAU);
-  g.ellipse(x+s*.13,y-s*.04,s*.055,s*.085,.2,0,TAU);
-  g.fill();
+  g.fillStyle='#b7ffd7';g.shadowColor='#75ffc0';g.shadowBlur=12;g.beginPath();g.ellipse(x-s*.13,y-s*.04,s*.055,s*.085,-.2,0,TAU);g.ellipse(x+s*.13,y-s*.04,s*.055,s*.085,.2,0,TAU);g.fill();
 
   // Tiny mischievous mouth
-  g.shadowBlur=0;
-  g.strokeStyle='#d4ffe8';
-  g.lineWidth=Math.max(1.5,s*.018);
-  g.beginPath();
-  g.moveTo(x-s*.07,y+s*.19);
-  g.lineTo(x,y+s*.23);
-  g.lineTo(x+s*.07,y+s*.19);
-  g.stroke();
+  g.shadowBlur=0;g.strokeStyle='#d4ffe8';g.lineWidth=Math.max(1.5,s*.018);g.beginPath();g.moveTo(x-s*.07,y+s*.19);g.lineTo(x,y+s*.23);g.lineTo(x+s*.07,y+s*.19);g.stroke();
 
   g.restore();
 }
 function demon(x,y,s,T){
-  if(E&&E.minion){
-    drawMinion(x,y,s*.46,T);
-    return;
-  }
+  if(E&&E.minion){drawMinion(x,y,s*.46,T);return;}
   const k=P.skin||'oni';if(k!=='oni')return demonX(k,x,y,s,T);
   g.fillStyle=T.fg;g.strokeStyle=T.ac;g.lineWidth=2;g.beginPath();
   g.ellipse(x,y+s*.3,s*.42,s*.62,0,0,TAU);g.moveTo(x+s*.22,y-s*.5);g.arc(x,y-s*.5,s*.22,0,TAU);
@@ -376,7 +349,17 @@ function drawEnemy(T){
     });
     return;
   }
- 
+  // Hidden companion lurking behind the active demon
+  if(E.partner&&E.ph!=='gone'&&E.ph!=='dead'){
+    g.save();
+    g.globalAlpha=.28;
+    g.shadowColor=TH[S.theme].ac;
+    g.shadowBlur=16;
+    g.translate(x+sz*.2,cy-sz*.04);
+    g.scale(.9,.9);
+    demon(0,0,sz,T);
+    g.restore();
+  }
 // Minion entrance aura
 if(E.minion&&E.ph==='in'){
   const pulse=1+Math.sin(tm*9)*.08;
