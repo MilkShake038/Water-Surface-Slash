@@ -357,7 +357,27 @@ function drawEnemy(T){
 
   g.restore();
 }
-  g.save();if(E.ph==='gone')g.globalAlpha=1-E.sp/.4;demon(x,cy,sz,T);g.restore();
+  g.save();
+
+if(E.ph==='gone'){
+  g.globalAlpha=1-E.sp/.4;
+}
+
+if(E.ph==='in'){
+  const k=M.min(1,E.t/E.dur);
+
+  // Gradually reveal and enlarge the demon
+  g.globalAlpha=.25+.75*k;
+  const scale=.88+.12*k;
+
+  g.translate(x,cy);
+  g.scale(scale,scale);
+  demon(0,0,sz,T);
+}else{
+  demon(x,cy,sz,T);
+}
+
+g.restore();
   if(E.ph!=='th')return;
   const t=E.th[E.i],p=t.el/t.W,r=t.a*M.PI/180,d=[M.cos(r),-M.sin(r)],n=[-d[1],d[0]],L=sz*1.05;
   g.lineCap='round';
