@@ -298,8 +298,33 @@ function drawEnemy(T){
   g.lineCap='round';
   if(t.f){g.strokeStyle='#e0203a';g.shadowColor='#e0203a';g.shadowBlur=14;g.lineWidth=4;g.beginPath();
     for(let i=0;i<=12;i++){const u=i/6-1,o=(i%2?1:-1)*9;const px=cx+d[0]*L*u+n[0]*o,py=cy+d[1]*L*u+n[1]*o;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
-  else{g.strokeStyle=T.ac;g.shadowColor=T.ac;g.shadowBlur=18;g.lineWidth=3+(1-p)*2;const v=M.sin(tm*70)*p*6; // tension vibration
-    g.beginPath();g.moveTo(cx-d[0]*L,cy-d[1]*L);g.quadraticCurveTo(cx+n[0]*v,cy+n[1]*v,cx+d[0]*L,cy+d[1]*L);g.stroke()}
+  else{
+  g.strokeStyle=T.ac;
+  g.shadowColor=T.ac;
+  g.shadowBlur=18;
+  g.lineWidth=3+(1-p)*2;
+
+  const v=M.sin(tm*70)*p*6;
+  const tipX=cx+d[0]*L;
+  const tipY=cy+d[1]*L;
+
+  // Direction line
+  g.beginPath();
+  g.moveTo(cx-d[0]*L,cy-d[1]*L);
+  g.quadraticCurveTo(cx+n[0]*v,cy+n[1]*v,tipX,tipY);
+  g.stroke();
+
+  // Tiny arrowhead at the striking end
+  const al=10, aw=6;
+  g.lineWidth=2.5;
+  g.globalAlpha=.85;
+  g.beginPath();
+  g.moveTo(tipX-d[0]*al+n[0]*aw,tipY-d[1]*al+n[1]*aw);
+  g.lineTo(tipX,tipY);
+  g.lineTo(tipX-d[0]*al-n[0]*aw,tipY-d[1]*al-n[1]*aw);
+  g.stroke();
+  g.globalAlpha=1;
+}
   g.shadowBlur=0;
   const R0=sz*1.3,Rf=sz*.55,rr=q=>R0+(Rf-R0)*q,sweet=p>.6&&p<.95; // sweet spot band p∈(.6,.95)
   g.strokeStyle=T.ac;g.globalAlpha=.18;g.lineWidth=rr(.6)-rr(.95);g.beginPath();g.arc(cx,cy,(rr(.6)+rr(.95))/2,0,TAU);g.stroke();g.globalAlpha=1;
