@@ -68,13 +68,14 @@ function spawn(){
   E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion};
 
   // Secret companion: only regular demons can have one
-  if(!minion&&wave>=3&&rnd()<1){let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
+  if(!minion&&wave>=3&&rnd()<.25){let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
     E.partner={th:[{
         a,f:false,el:0,
         W:M.max(.55,base*.78)
       }],
       i:0,hit:0,sp:0,sa:0,
-      minion:false};}
+      minion:false};
+    E.partnerFade=0;}
   burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
 function next(){E.i++;if(E.i>=E.th.length){E.sp=0;if(E.hit>0){E.ph='dead';kills++;burst(cx,cy,30,BLD().c,520);ring(BLD().c,500,cx,cy+sz*.9);if(kills%5===0){wave++;const b=5+wave;coin(b);text('WAVE '+wave+'  +'+b+'🪙',TH[S.theme].a2)}}else E.ph='gone'}else sTense()}
 function coin(n){P.coins+=n;run.coins+=n;sCoin()}
@@ -117,16 +118,20 @@ function startGame(){reset();st='play';hide('start');hide('over');spawn()}
 
 /* ---------- Update ---------- */
 function update(dt){
-  shake=M.max(0,shake-dt*60);flash=M.max(0,flash-dt);cfl=M.max(0,cfl-dt);hurt=M.max(0,hurt-dt);attack=M.max(0,attack-dt);rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});rings=rings.filter(r=>r.l>0);
+  shake=M.max(0,shake-dt*60);
+  flash=M.max(0,flash-dt);cfl=M.max(0,cfl-dt);
+  hurt=M.max(0,hurt-dt);
+  attack=M.max(0,attack-dt);
+  rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});
+  rings=rings.filter(r=>r.l>0);
   const sl=E&&E.ph==='th'?.4:1; // time slows while a thread is open
   for(const p of pt){p.l-=dt;p.x+=p.vx*dt*sl;p.y+=p.vy*dt*sl;p.vy+=(p.g||200)*dt*sl}pt=pt.filter(p=>p.l>0);
   tr.forEach(t=>t.l-=dt);tr=tr.filter(t=>t.l>0);fl.forEach(f=>f.t+=dt);fl=fl.filter(f=>f.t<1);
   const fx=TH[S.theme].fx;
   if(fx==='ember'&&rnd()<.5)pt.push({x:rnd()*W,y:H+5,vx:(rnd()-.5)*30,vy:-60-rnd()*60,g:-10,l:3,m:3,c:'#ff7a2f',s:1.5+rnd()*2});
   if((fx==='mist'||fx==='dust')&&rnd()<.15){
-  pt.push({x:rnd()*W,y:rnd()*H,vx:fx==='mist'?(rnd()-.5)*18:10,vy:fx==='mist'?-(8+rnd()*12):-5,g:0,l:3,m:3,c:fx==='mist'?'#b9dce9':TH[S.theme].ac,s:2+rnd()*3,a:.25
-  });
-}
+  pt.push({x:rnd()*W,y:rnd()*H,vx:fx==='mist'?(rnd()-.5)*18:10,vy:fx==='mist'?-(8+rnd()*12):-5,g:0,l:3,m:3,c:fx==='mist'?'#b9dce9':TH[S.theme].ac,s:2+rnd()*3,a:.25});
+  }
 
 if(fx==='wisteria'&&rnd()<.3){
   pt.push({x:rnd()*W,y:H+5,vx:(rnd()-.5)*25,vy:-25-rnd()*35,g:0,l:3,m:3,c:rnd()<.5?'#bd83ed':'#ffb2d9',s:2+rnd()*3,a:.75});}
@@ -135,9 +140,32 @@ if(fx==='wisteria'&&rnd()<.3){
   if(st!=='play')return;
   if(hitStop>0){hitStop-=dt;return}
   if(!E)return;
-  if(E.ph==='in'){E.t+=dt;if(E.t>=E.dur){E.ph='th';sTense();burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);ring(TH[S.theme].ac,300,cx,cy+sz*.9)}}
-  else if(E.ph==='th'){const t=E.th[E.i];t.el+=dt;if(t.el>=t.W){if(t.f){score+=5;text('Held','#8fd48f');next()}else miss('Too late')}}
-  else{E.sp+=dt;if(E.sp>(E.ph==='dead'?.6:.4))spawn()}
+  if(E.ph==='in'){E.t+=dt;
+  if(E.t>=E.dur){E.ph='th';
+  sTense();
+  burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);
+  ring(TH[S.theme].ac,300,cx,cy+sz*.9)}}
+  else if(E.ph==='th'){
+   if(E.partner){E.partnerFade=M.min(1,(E.partnerFade||0)+dt/.35);}
+   const t=E.th[E.i];t.el+=dt;
+   if(t.el>=t.W){if(t.f){score+=5;text('Held','#8fd48f');
+   next()}else miss('Too late')}}
+  else if(E.ph==='ambush'){
+  E.t+=dt;
+
+  if(E.t>=E.dur){
+    E.ph='th';
+    sTense();
+    burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);
+    ring(TH[S.theme].ac,300,cx,cy+sz*.9);
+  }
+else{
+  E.sp+=dt;
+  if(E.sp>(E.ph==='dead'?.6:.4)){
+    if(E.ph==='dead'&&E.partner){
+      const partner=E.partner;
+      E={...partner,ph:'ambush',t:0,dur:.26,sp:0,partner:null};
+    }else{spawn();}}}
 }
 
 /* ---------- Drawing ---------- */
@@ -326,6 +354,16 @@ function drawEnemy(T){
   }
 
   if(E.ph==='dead'){
+       // Keep the companion visible behind the dying demon
+    if(E.partner){
+      g.save();
+      g.globalAlpha=.28;
+      g.shadowColor=TH[S.theme].ac;
+      g.shadowBlur=16;
+      g.translate(cx+sz*.2,cy-sz*.04);
+      g.scale(.9,.9);
+      demon(0,0,sz,T);
+      g.restore();}
     // Split silhouette along the last slash
     const k=M.min(1,E.sp/.6);
     const r=E.sa*M.PI/180;
@@ -349,17 +387,17 @@ function drawEnemy(T){
     });
     return;
   }
-  // Hidden companion lurking behind the active demon
-  if(E.partner&&E.ph!=='gone'&&E.ph!=='dead'){
-    g.save();
-    g.globalAlpha=.28;
-    g.shadowColor=TH[S.theme].ac;
-    g.shadowBlur=16;
-    g.translate(x+sz*.2,cy-sz*.04);
-    g.scale(.9,.9);
-    demon(0,0,sz,T);
-    g.restore();
-  }
+  // Companion gradually materialises after the first demon arrives
+if(E.partner&&E.partnerFade>0&&E.ph!=='gone'&&E.ph!=='dead'){
+  g.save();
+  g.globalAlpha=.28*E.partnerFade;
+  g.shadowColor=TH[S.theme].ac;
+  g.shadowBlur=16;
+  g.translate(x+sz*.2,cy-sz*.04);
+  g.scale(.9,.9);
+  demon(0,0,sz,T);
+  g.restore();
+}
 // Minion entrance aura
 if(E.minion&&E.ph==='in'){
   const pulse=1+Math.sin(tm*9)*.08;
@@ -382,14 +420,28 @@ if(E.minion&&E.ph==='in'){
   }
 
   if(E.ph==='in'){
-    const k=M.min(1,E.t/E.dur);
-    const scale=.88+.12*k;
+  const k=M.min(1,E.t/E.dur);
+  const scale=.88+.12*k;
 
-    g.globalAlpha=.25+.75*k;
-    g.translate(x,cy);
-    g.scale(scale,scale);
-    demon(0,0,sz,T);
-  }else{
+  g.globalAlpha=.25+.75*k;
+  g.translate(x,cy);
+  g.scale(scale,scale);
+  demon(0,0,sz,T);
+
+}else if(E.ph==='ambush'){
+  const k=M.min(1,E.t/E.dur);
+
+  g.globalAlpha=.28+.72*k;
+  g.translate(
+    cx+sz*.2*(1-k),
+    cy-sz*.04*(1-k)
+  );
+
+  const scale=.9+.1*k;
+  g.scale(scale,scale);
+  demon(0,0,sz,T);
+
+}else{
     // Gentle idle movement
     const bob=E.ph==='th'
       ? M.sin(tm*2.6)*sz*.025
