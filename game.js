@@ -71,7 +71,15 @@ function spawn(){
   // Secret companion: only regular demons can have one
   if(!minion&&wave>=3&&rnd()<.25){
     let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
-    E.partner={th:[{a,f:false,el:0,W:M.max(.55,base*.78)}],i:0,hit:0,sp:0,sa:0,minion:false};
+    E.partner={
+  th:[{
+    a,f:false,el:0,
+    W:M.max(.55,base*.78)
+  }],
+  i:0,hit:0,sp:0,sa:0,
+  minion:false,
+  kind:E.kind
+};
     E.partnerFade=0;}
   burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
 function next(){E.i++;if(E.i>=E.th.length){E.sp=0;if(E.hit>0){E.ph='dead';kills++;burst(cx,cy,30,BLD().c,520);ring(BLD().c,500,cx,cy+sz*.9);if(kills%5===0){wave++;const b=5+wave;coin(b);text('WAVE '+wave+'  +'+b+'🪙',TH[S.theme].a2)}}else E.ph='gone'}else sTense()}
