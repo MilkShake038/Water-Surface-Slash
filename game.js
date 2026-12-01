@@ -73,8 +73,7 @@ function spawn(){
   if(!minion&&wave>=5&&rnd()<.4){th.splice(rnd()*(th.length+1)|0,0,{a:(rnd()*8|0)*45,f:true,el:0,W:0});}
   const base=M.max(.55,1.5-.1*(wave-1))*(on('focus')?1.2:1);
   th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
-  const kind=minion?'minion':(kills%2===0?'motherSpider':'rui');
-  E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion,kind};
+  E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion};
 
   // Secret companion: only regular demons can have one
   if(!minion&&wave>=3&&rnd()<.25){
@@ -86,7 +85,6 @@ function spawn(){
   }],
   i:0,hit:0,sp:0,sa:0,
   minion:false,
-  kind:E.kind
 };
     E.partnerFade=0;}
   burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
@@ -343,17 +341,17 @@ function demon(x,y,s,T){
     return;
   }
 
-  if(E&&E.kind==='motherSpider'){
-    drawMotherSpider(x,y,s,T);
-    return;
-  }
-
-  if(E&&E.kind==='rui'){
-    drawRui(x,y,s,T);
-    return;
-  }
-
   const k=P.skin||'oni';
+
+if(k==='motherSpider'){
+  drawMotherSpider(x,y,s,T);
+  return;
+}
+
+if(k==='rui'){
+  drawRui(x,y,s,T);
+  return;
+}
   if(k!=='oni')return demonX(k,x,y,s,T);
 
   g.fillStyle=T.fg;
