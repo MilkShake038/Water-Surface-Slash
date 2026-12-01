@@ -7,13 +7,16 @@ const TH={
  water:{n:'Water Breathing',bg:['#0c2a42','#051018'],fg:'#06141f',pn:'#0d2a40',tx:'#d4f1ff',ac:'#2ec5ff',a2:'#8ff0ff',fx:'wave'},
  thunder:{n:'Thunder Breathing',bg:['#1d1650','#090719'],fg:'#080620',pn:'#1c1646',tx:'#fff3b0',ac:'#ffd93b',a2:'#fff9c4',fx:'bolt'},
  sun:{n:'Sun Breathing',bg:['#2a1008','#070303'],fg:'#000',pn:'#241210',tx:'#ffd9b0',ac:'#ff5a1f',a2:'#ffb347',fx:'ember'},
- wist:{n:'Wisteria Mist',bg:['#f1eafc','#d6c9ef'],fg:'#3a3358',pn:'#f6f0fe',tx:'#4a3f6b',ac:'#3aa6c0',a2:'#e0608f',fx:'mist'}};
+ mist:{n:'Mist Breathing',bg:['#253d50','#101b2a'],fg:'#101b29',pn:'#1a2b3b',tx:'#dcecf5',ac:'#a5d8e8',a2:'#e4f5ff',fx:'mist'},
+ wist:{n:'Wisteria Breathing',bg:['#251039','#0c0718'],fg:'#10071b',pn:'#241331',tx:'#f1ddff',ac:'#bd83ed',a2:'#ffb2d9',fx:'wisteria'}};
 const LAB=['D','E','W','Q','A','Z','S','C']; // index = angle/45
 const KEYS={d:0,arrowright:0,e:45,w:90,arrowup:90,q:135,a:180,arrowleft:180,z:225,s:270,arrowdown:270,c:315};
-const BL=[{id:'azure',n:'Azure Tide Nichirin',p:0,c:'#38b6ff',st:'wave',d:'Rippling blue arcs'},
+const BL=[
+ {id:'azure',n:'Azure Tide Nichirin',p:0,c:'#38b6ff',st:'wave',d:'Rippling blue arcs'},
  {id:'thunder',n:'Thunderbolt Edge',p:350,c:'#ffd93b',st:'bolt',d:'Jagged lightning slashes'},
  {id:'crimson',n:'Crimson Sun Katana',p:500,c:'#ff4d2e',st:'flame',d:'Wide flame arcs'},
- {id:'wist',n:'Wisteria Mist Blade',p:450,c:'#c9a6ff',st:'mist',d:'Soft lavender sweeps'},
+ {id:'mist',n:'Mist Nichirin',p:450,c:'#a5d8e8',st:'mist',d:'Pale, drifting mist trails'},
+ {id:'wist',n:'Wisteria Nichirin',p:500,c:'#bd83ed',st:'flower',d:'Violet and pink petal trails'},
  {id:'eclipse',n:'Eclipse Demon Slayer',p:900,c:'#ffffff',st:'eclipse',d:'White core, crimson halo'}];
 const SK=[{id:'oni',n:'Shadow Oni',p:0,c:'#ff4040',d:'The classic horned silhouette'},
  {id:'spider',n:'Spider Mother',p:250,c:'#c79bff',d:'Six legs, six glowing eyes'},
@@ -95,7 +98,27 @@ function update(dt){
   tr.forEach(t=>t.l-=dt);tr=tr.filter(t=>t.l>0);fl.forEach(f=>f.t+=dt);fl=fl.filter(f=>f.t<1);
   const fx=TH[S.theme].fx;
   if(fx==='ember'&&rnd()<.5)pt.push({x:rnd()*W,y:H+5,vx:(rnd()-.5)*30,vy:-60-rnd()*60,g:-10,l:3,m:3,c:'#ff7a2f',s:1.5+rnd()*2});
-  if((fx==='mist'||fx==='dust')&&rnd()<.15)pt.push({x:rnd()*W,y:rnd()*H,vx:10,vy:-5,g:0,l:3,m:3,c:fx==='mist'?'#f4a6c0':TH[S.theme].ac,s:2+rnd()*3,a:.25});
+  if((fx==='mist'||fx==='dust')&&rnd()<.15){
+  pt.push({
+    x:rnd()*W,y:rnd()*H,
+    vx:fx==='mist'?(rnd()-.5)*18:10,
+    vy:fx==='mist'?-(8+rnd()*12):-5,
+    g:0,l:3,m:3,
+    c:fx==='mist'?'#b9dce9':TH[S.theme].ac,
+    s:2+rnd()*3,a:.25
+  });
+}
+
+if(fx==='wisteria'&&rnd()<.3){
+  pt.push({
+    x:rnd()*W,y:H+5,
+    vx:(rnd()-.5)*25,
+    vy:-25-rnd()*35,
+    g:0,l:3,m:3,
+    c:rnd()<.5?'#bd83ed':'#ffb2d9',
+    s:2+rnd()*3,a:.75
+  });
+}
   if(fx==='bolt'&&rnd()<.005){flash=.15;bolt=[];let x=rnd()*W;for(let y=0;y<H*.6;y+=30){bolt.push([x,y]);x+=(rnd()-.5)*60}}
   tm+=dt;
   if(st!=='play')return;
@@ -110,7 +133,11 @@ function update(dt){
 function addTrail(a,crit){
   const bl=BLD(),r=a*M.PI/180,d=[M.cos(r),-M.sin(r)],n=[-d[1],d[0]],B=M.max(W,H),pts=[];
   for(let i=0;i<=14;i++){const u=i/7-1;let o=0;
-    if(bl.st==='bolt')o=(rnd()-.5)*34;else if(bl.st==='wave')o=M.sin(u*9)*14;else if(bl.st==='flame')o=M.sin(u*5)*22*(.5+rnd()*.5);
+    if(bl.st==='bolt')o=(rnd()-.5)*34;
+       else if(bl.st==='wave')o=M.sin(u*9)*14;
+       else if(bl.st==='flame')o=M.sin(u*5)*22*(.5+rnd()*.5);
+       else if(bl.st==='mist')o=M.sin(u*4+tm*3)*10;
+       else if(bl.st==='flower')o=M.sin(u*7+tm*2)*18;
     pts.push([cx+d[0]*B*u+n[0]*o,cy+d[1]*B*u+n[1]*o])}
   tr.push({pts,l:.35,m:.35,c:bl.c,w:(crit?30:20)*(bl.st==='flame'?1.4:1),x:bl.st==='eclipse'});
   if(on('spark'))burst(cx,cy,24,'#ffe27a',480);
