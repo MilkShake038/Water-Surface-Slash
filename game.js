@@ -313,111 +313,189 @@ for(const t of tr){
   for(const f of fl){g.globalAlpha=1-f.t;g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-f.t*40)}g.globalAlpha=1;
   g.restore();
 }
+
 function drawEnemy(T){
-  let x=cx;if(E.ph==='in'){const k=M.min(1,E.t/E.dur);x=cx+E.sx*W*.55*(1-(1-(1-k)*(1-k)))}
-  if(E.ph==='dead'){ // split silhouette along the last slash
-    const k=M.min(1,E.sp/.6),r=E.sa*M.PI/180,d=[M.cos(r),-M.sin(r)],B=M.max(W,H);
-    [1,-1].forEach(sg=>{const n=[-d[1]*sg,d[0]*sg];g.save();g.globalAlpha=1-k;g.beginPath();
-      g.moveTo(cx-d[0]*B,cy-d[1]*B);g.lineTo(cx+d[0]*B,cy+d[1]*B);g.lineTo(cx+d[0]*B+n[0]*B,cy+d[1]*B+n[1]*B);g.lineTo(cx-d[0]*B+n[0]*B,cy-d[1]*B+n[1]*B);g.closePath();g.clip();
-      g.translate(n[0]*k*50,n[1]*k*50);demon(cx,cy,sz,T);g.restore()});return}
+  let x=cx;
+
   if(E.ph==='in'){
-  const k=M.min(1,E.t/E.dur);
+    const k=M.min(1,E.t/E.dur);
+    x=cx+E.sx*W*.55*(1-k)*(1-k);
+  }
 
+  if(E.ph==='dead'){
+    // Split silhouette along the last slash
+    const k=M.min(1,E.sp/.6);
+    const r=E.sa*M.PI/180;
+    const d=[M.cos(r),-M.sin(r)];
+    const B=M.max(W,H);
+
+    [1,-1].forEach(sg=>{
+      const n=[-d[1]*sg,d[0]*sg];
+      g.save();
+      g.globalAlpha=1-k;
+      g.beginPath();
+      g.moveTo(cx-d[0]*B,cy-d[1]*B);
+      g.lineTo(cx+d[0]*B,cy+d[1]*B);
+      g.lineTo(cx+d[0]*B+n[0]*B,cy+d[1]*B+n[1]*B);
+      g.lineTo(cx-d[0]*B+n[0]*B,cy-d[1]*B+n[1]*B);
+      g.closePath();
+      g.clip();
+      g.translate(n[0]*k*50,n[1]*k*50);
+      demon(cx,cy,sz,T);
+      g.restore();
+    });
+    return;
+  }
+
+  // Draw the demon exactly once
   g.save();
 
-if(E.ph==='gone'){
-  g.globalAlpha=1-E.sp/.4;
-}
+  if(E.ph==='gone'){
+    g.globalAlpha=1-E.sp/.4;
+  }
 
-if(E.ph==='in'){
-  const k=M.min(1,E.t/E.dur);
+  if(E.ph==='in'){
+    const k=M.min(1,E.t/E.dur);
+    const scale=.88+.12*k;
 
-  // Gradually reveal and enlarge the demon
-  g.globalAlpha=.25+.75*k;
-  const scale=.88+.12*k;
+    g.globalAlpha=.25+.75*k;
+    g.translate(x,cy);
+    g.scale(scale,scale);
+    demon(0,0,sz,T);
+  }else{
+    // Gentle idle movement
+    const bob=E.ph==='th'
+      ? M.sin(tm*2.6)*sz*.025
+      : 0;
 
-  g.translate(x,cy);
-  g.scale(scale,scale);
-  demon(0,0,sz,T);
-}else{
-  // Gentle idle breathing and floating
-  const bob=E.ph==='th'
-    ? M.sin(tm*2.6)*sz*.025
-    : 0;
+    // Lunge after a missed strike
+    const lunge=attack>0?attack/.42:0;
+    const scale=1+lunge*.22;
 
-  // Lunge towards the player after a missed strike
-  const lunge=attack>0?attack/.42:0;
-  const scale=1+lunge*.22;
+    g.translate(x,cy+bob);
+    g.scale(scale,scale);
+    demon(0,0,sz,T);
+  }
 
-  g.translate(x,cy+bob);
-  g.scale(scale,scale);
-  demon(0,0,sz,T);
-}
+  g.restore();
 
-g.restore();
-}
-  g.save();
-
-if(E.ph==='gone'){
-  g.globalAlpha=1-E.sp/.4;
-}
-
-if(E.ph==='in'){
-  const k=M.min(1,E.t/E.dur);
-
-  // Gradually reveal and enlarge the demon
-  g.globalAlpha=.25+.75*k;
-  const scale=.88+.12*k;
-
-  g.translate(x,cy);
-  g.scale(scale,scale);
-  demon(0,0,sz,T);
-}else{
-  demon(x,cy,sz,T);
-}
-
-g.restore();
   if(E.ph!=='th')return;
-  const t=E.th[E.i],p=t.el/t.W,r=t.a*M.PI/180,d=[M.cos(r),-M.sin(r)],n=[-d[1],d[0]],L=sz*1.05;
+
+  const t=E.th[E.i];
+  const p=t.el/t.W;
+  const r=t.a*M.PI/180;
+  const d=[M.cos(r),-M.sin(r)];
+  const n=[-d[1],d[0]];
+  const L=sz*1.05;
+
   g.lineCap='round';
-  if(t.f){g.strokeStyle='#e0203a';g.shadowColor='#e0203a';g.shadowBlur=14;g.lineWidth=4;g.beginPath();
-    for(let i=0;i<=12;i++){const u=i/6-1,o=(i%2?1:-1)*9;const px=cx+d[0]*L*u+n[0]*o,py=cy+d[1]*L*u+n[1]*o;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
-  else{
+
+  if(t.f){
+    g.strokeStyle='#e0203a';
+    g.shadowColor='#e0203a';
+    g.shadowBlur=14;
+    g.lineWidth=4;
+    g.beginPath();
+
+    for(let i=0;i<=12;i++){
+      const u=i/6-1;
+      const o=(i%2?1:-1)*9;
+      const px=cx+d[0]*L*u+n[0]*o;
+      const py=cy+d[1]*L*u+n[1]*o;
+      i?g.lineTo(px,py):g.moveTo(px,py);
+    }
+
+    g.stroke();
+  }else{
+    g.strokeStyle=T.ac;
+    g.shadowColor=T.ac;
+    g.shadowBlur=18;
+    g.lineWidth=3+(1-p)*2;
+
+    const v=M.sin(tm*70)*p*6;
+    const tipX=cx+d[0]*L;
+    const tipY=cy+d[1]*L;
+
+    // Direction line
+    g.beginPath();
+    g.moveTo(cx-d[0]*L,cy-d[1]*L);
+    g.quadraticCurveTo(
+      cx+n[0]*v,cy+n[1]*v,
+      tipX,tipY
+    );
+    g.stroke();
+
+    // Tiny arrowhead
+    const al=10,aw=6;
+    g.lineWidth=2.5;
+    g.globalAlpha=.85;
+    g.beginPath();
+    g.moveTo(
+      tipX-d[0]*al+n[0]*aw,
+      tipY-d[1]*al+n[1]*aw
+    );
+    g.lineTo(tipX,tipY);
+    g.lineTo(
+      tipX-d[0]*al-n[0]*aw,
+      tipY-d[1]*al-n[1]*aw
+    );
+    g.stroke();
+    g.globalAlpha=1;
+  }
+
+  g.shadowBlur=0;
+
+  const R0=sz*1.3;
+  const Rf=sz*.55;
+  const rr=q=>R0+(Rf-R0)*q;
+  const sweet=p>.6&&p<.95;
+
+  // Sweet spot band
   g.strokeStyle=T.ac;
-  g.shadowColor=T.ac;
-  g.shadowBlur=18;
-  g.lineWidth=3+(1-p)*2;
- 
-  const v=M.sin(tm*70)*p*6;
-  const tipX=cx+d[0]*L;
-  const tipY=cy+d[1]*L;
-
-  // Direction line
+  g.globalAlpha=.18;
+  g.lineWidth=rr(.6)-rr(.95);
   g.beginPath();
-  g.moveTo(cx-d[0]*L,cy-d[1]*L);
-  g.quadraticCurveTo(cx+n[0]*v,cy+n[1]*v,tipX,tipY);
-  g.stroke();
-
-  // Tiny arrowhead at the striking end
-  const al=10, aw=6;
-  g.lineWidth=2.5;
-  g.globalAlpha=.85;
-  g.beginPath();
-  g.moveTo(tipX-d[0]*al+n[0]*aw,tipY-d[1]*al+n[1]*aw);
-  g.lineTo(tipX,tipY);
-  g.lineTo(tipX-d[0]*al-n[0]*aw,tipY-d[1]*al-n[1]*aw);
+  g.arc(cx,cy,(rr(.6)+rr(.95))/2,0,TAU);
   g.stroke();
   g.globalAlpha=1;
+
+  // Moving ring
+  g.strokeStyle=t.f?'#e0203a':(sweet?T.a2:T.ac);
+  g.lineWidth=3;
+  g.beginPath();
+  g.arc(cx,cy,rr(p),0,TAU);
+  g.stroke();
+
+  // Key hint
+  if(S.hints&&!t.f){
+    g.fillStyle=T.a2;
+    g.font='800 22px system-ui,sans-serif';
+    g.textAlign='center';
+    g.fillText(
+      LAB[t.a/45],
+      cx+d[0]*(L+24),
+      cy+d[1]*(L+24)+8
+    );
+  }
+
+  g.fillStyle=T.tx;
+  g.font='600 14px system-ui,sans-serif';
+  g.textAlign='center';
+  g.fillText(
+    t.f?'False Thread — let it pass':
+    'Swipe along the thread'+(S.hints?' or press ['+LAB[t.a/45]+']':''),
+    cx,H-18
+  );
+
+  if(E.th.length>1){
+    g.fillText(
+      (E.i+1)+' / '+E.th.length,
+      cx,
+      cy-sz*1.5<12?12:cy-sz*1.5
+    );
+  }
 }
-  g.shadowBlur=0;
-  const R0=sz*1.3,Rf=sz*.55,rr=q=>R0+(Rf-R0)*q,sweet=p>.6&&p<.95; // sweet spot band p∈(.6,.95)
-  g.strokeStyle=T.ac;g.globalAlpha=.18;g.lineWidth=rr(.6)-rr(.95);g.beginPath();g.arc(cx,cy,(rr(.6)+rr(.95))/2,0,TAU);g.stroke();g.globalAlpha=1;
-  g.strokeStyle=t.f?'#e0203a':(sweet?T.a2:T.ac);g.lineWidth=3;g.beginPath();g.arc(cx,cy,rr(p),0,TAU);g.stroke();
-  if(S.hints&&!t.f){g.fillStyle=T.a2;g.font='800 22px system-ui,sans-serif';g.textAlign='center';g.fillText(LAB[t.a/45],cx+d[0]*(L+24),cy+d[1]*(L+24)+8)}
-  g.fillStyle=T.tx;g.font='600 14px system-ui,sans-serif';g.textAlign='center';
-  g.fillText(t.f?'False Thread — let it pass':'Swipe along the thread'+(S.hints?' or press ['+LAB[t.a/45]+']':''),cx,H-18);
-  if(E.th.length>1)g.fillText((E.i+1)+' / '+E.th.length,cx,cy-sz*1.5<12?12:cy-sz*1.5);
-}
+
 
 /* ---------- Loop & HUD ---------- */
 let last=0;
