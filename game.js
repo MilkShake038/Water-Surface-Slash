@@ -141,33 +141,27 @@ if(fx==='wisteria'&&rnd()<.3){
   if(hitStop>0){hitStop-=dt;return}
   if(!E)return;
   if(E.ph==='in'){E.t+=dt;
-  if(E.t>=E.dur){E.ph='th';
-  sTense();
-  burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);
-  ring(TH[S.theme].ac,300,cx,cy+sz*.9)}}
+    if(E.t>=E.dur){E.ph='th';sTense();burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);ring(TH[S.theme].ac,300,cx,cy+sz*.9);}}
   else if(E.ph==='th'){
-   if(E.partner){E.partnerFade=M.min(1,(E.partnerFade||0)+dt/.35);}
-   const t=E.th[E.i];t.el+=dt;
-   if(t.el>=t.W){if(t.f){score+=5;text('Held','#8fd48f');
-   next()}else miss('Too late')}}
+    // Reveal the hidden companion after the first demon arrives
+    if(E.partner){E.partnerFade=M.min(1,(E.partnerFade||0)+dt/.35);}
+    const t=E.th[E.i];
+    t.el+=dt;
+    if(t.el>=t.W){
+      if(t.f){score+=5;text('Held','#8fd48f');next();}
+      else{miss('Too late');}}}
   else if(E.ph==='ambush'){
-  E.t+=dt;
-
-  if(E.t>=E.dur){
-    E.ph='th';
-    sTense();
-    burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);
-    ring(TH[S.theme].ac,300,cx,cy+sz*.9);
+    // Companion emerges from behind
+    E.t+=dt;
+    if(E.t>=E.dur){E.ph='th';sTense();burst(cx,cy+sz*.9,14,TH[S.theme].ac,160);ring(TH[S.theme].ac,300,cx,cy+sz*.9);}}
+  else{
+    // Existing death / disappearance animation
+    E.sp+=dt;
+    if(E.sp>(E.ph==='dead'?.6:.4)){
+      if(E.ph==='dead'&&E.partner){const partner=E.partner;E={...partner,ph:'ambush',t:0,dur:.26,sp:0,partner:null};}
+      else{spawn();}}
   }
-else{
-  E.sp+=dt;
-  if(E.sp>(E.ph==='dead'?.6:.4)){
-    if(E.ph==='dead'&&E.partner){
-      const partner=E.partner;
-      E={...partner,ph:'ambush',t:0,dur:.26,sp:0,partner:null};
-    }else{spawn();}}}
 }
-
 /* ---------- Drawing ---------- */
 function addTrail(a,crit){
   const bl=BLD(),r=a*M.PI/180,d=[M.cos(r),-M.sin(r)],n=[-d[1],d[0]],B=M.max(W,H),pts=[];
