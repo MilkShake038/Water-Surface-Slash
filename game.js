@@ -78,9 +78,15 @@ function hit(t){
     ?(crit?60:40)
     :(crit?200:100)*(1+(combo/5|0));
   coin(E.minion?1:(crit?3:1)+(combo>=5?1:0));
+  if(E.minion){score+=25;coin(2);text('CLEAN MINION +25','#91e7bd',42);}
   hitStop=.05;shake=crit?20:11;sSlash();
   if(crit){sCrit();cfl=.12;ring(T.a2,1100);}ring(bl.c);
-  if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);ring(T.a2,900);}addTrail(t.a,crit);burst(cx,cy,crit?40:22,bl.c,crit?420:300);text(crit?'CRITICAL!':'Clean',crit?T.a2:T.ac);E.hit++;E.sa=t.a;next();
+  if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);
+  ring(T.a2,900);}addTrail(t.a,crit);
+  burst(cx,cy,crit?40:22,bl.c,crit?420:300);
+  text(crit?'CRITICAL!':'Clean',crit?T.a2:T.ac);
+  E.hit++;E.sa=t.a;
+  next();
 }
 function miss(msg){
   lives=M.max(0,lives-(E&&E.minion?1:2));combo=0;run.miss++;sMiss();shake=14;hurt=.8;attack=.42;
@@ -370,7 +376,21 @@ function drawEnemy(T){
     });
     return;
   }
-
+ 
+// Minion entrance aura
+if(E.minion&&E.ph==='in'){
+  const pulse=1+Math.sin(tm*9)*.08;
+  g.save();
+  g.globalAlpha=.35;
+  g.strokeStyle='#91e7bd';
+  g.shadowColor='#75ffc0';
+  g.shadowBlur=18;
+  g.lineWidth=3;
+  g.beginPath();
+  g.arc(x,cy,sz*.28*pulse,0,TAU);
+  g.stroke();
+  g.restore();
+}
   // Draw the demon exactly once
   g.save();
 
@@ -403,8 +423,19 @@ function drawEnemy(T){
 
   g.restore();
 
-  if(E.ph!=='th')return;
+// Minion identification
+if(E.minion&&E.ph!=='gone'&&E.ph!=='dead'){
+  g.save();
+  g.textAlign='center';
+  g.font='800 13px system-ui,sans-serif';
+  g.fillStyle='#91e7bd';
+  g.shadowColor='#75ffc0';
+  g.shadowBlur=10;
+  g.fillText('MINION DEMON',cx,cy+sz*.55);
+  g.restore();
+}
 
+if(E.ph!=='th')return;
   const t=E.th[E.i];
   const p=t.el/t.W;
   const r=t.a*M.PI/180;
