@@ -249,8 +249,6 @@ for(const t of tr){
     g.restore();
   }
 }
-g.globalAlpha=1;
-}
   g.globalAlpha=1;
   if(sw){g.strokeStyle=T.ac;g.lineWidth=3;g.globalAlpha=.7;g.beginPath();g.moveTo(sw.x0,sw.y0);g.lineTo(sw.x1,sw.y1);g.stroke();g.globalAlpha=1}
   g.textAlign='center';g.font='700 28px system-ui,sans-serif';
