@@ -49,7 +49,8 @@ const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,cx=0,cy=0,sz=100,dpr=1;
 function resize(){dpr=M.min(2,devicePixelRatio||1);const w=$('wrap');W=w.clientWidth;H=w.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);cx=W/2;cy=H*.5;sz=M.min(W*.4,H*.28)}
 addEventListener('resize',resize);
 let cfl=0,rings=[],st='menu',E=null,score,combo,wave,lives,kills,run,hitStop=0,shake=0,tr=[],pt=[],fl=[],sw=null,flash=0,bolt=null,tm=0;
-function reset(){score=0;combo=0;wave=1;lives=3;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null}reset();
+let hurt=0,attack=0;
+function reset(){score=0;combo=0;wave=1;lives=3;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null;hurt=0;attack=0;}reset();
 
 /* ---------- Gameplay ---------- */
 function burst(x,y,n,c,sp=260){for(let i=0;i<n;i++){const a=rnd()*TAU,v=sp*(.3+rnd());pt.push({x,y,vx:M.cos(a)*v,vy:M.sin(a)*v,l:.6,m:.6,c,s:2+rnd()*3})}}
@@ -74,8 +75,22 @@ function hit(t){
   addTrail(t.a,crit);burst(cx,cy,crit?40:22,bl.c,crit?420:300);
   text(crit?'CRITICAL!':'Clean',crit?T.a2:T.ac);E.hit++;E.sa=t.a;next();
 }
-function miss(msg){lives--;combo=0;run.miss++;sMiss();shake=14;ring('#e0483a',420);burst(cx,cy,14,'#c0392b',180);text(msg,'#e0483a');
-  if(lives<=0){over();return}next()}
+function miss(msg){
+  lives--;
+  combo=0;
+  run.miss++;
+  sMiss();
+  shake=14;
+  hurt=.8;
+  attack=.42;
+
+  ring('#e0483a',420);
+  burst(cx,cy,14,'#c0392b',180);
+  text(msg,'#e0483a');
+
+  if(lives<=0){over();return}
+  next();
+}
 function attempt(a){
   if(st!=='play'||!E||E.ph!=='th'||hitStop>0)return;
   const t=E.th[E.i];run.slashes++;
@@ -92,7 +107,7 @@ function startGame(){reset();st='play';hide('start');hide('over');spawn()}
 
 /* ---------- Update ---------- */
 function update(dt){
-  shake=M.max(0,shake-dt*60);flash=M.max(0,flash-dt);cfl=M.max(0,cfl-dt);rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});rings=rings.filter(r=>r.l>0);
+  shake=M.max(0,shake-dt*60);flash=M.max(0,flash-dt);cfl=M.max(0,cfl-dt);hurt=M.max(0,hurt-dt);attack=M.max(0,attack-dt);rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});rings=rings.filter(r=>r.l>0);
   const sl=E&&E.ph==='th'?.4:1; // time slows while a thread is open
   for(const p of pt){p.l-=dt;p.x+=p.vx*dt*sl;p.y+=p.vy*dt*sl;p.vy+=(p.g||200)*dt*sl}pt=pt.filter(p=>p.l>0);
   tr.forEach(t=>t.l-=dt);tr=tr.filter(t=>t.l>0);fl.forEach(f=>f.t+=dt);fl=fl.filter(f=>f.t<1);
@@ -239,6 +254,22 @@ function draw(){
   for(const p of pt){g.globalAlpha=M.max(0,p.l/p.m)*(p.a||1);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,TAU);g.fill()}g.globalAlpha=1;
   if(E&&st!=='menu')drawEnemy(T);
   for(const r of rings){g.globalAlpha=r.l/r.m;g.strokeStyle=r.c;g.lineWidth=3;g.beginPath();g.arc(r.x,r.y,r.r,0,TAU);g.stroke()}g.globalAlpha=1;
+  // Progressive damage around the screen edges
+if(st==='play'&&lives<3){
+  const damage=3-lives;
+  const strength=(damage===1?.16:.30)+hurt*.22;
+  const inner=M.min(W,H)*.28;
+  const outer=M.max(W,H)*.78;
+  const wound=g.createRadialGradient(
+    cx,cy,inner,
+    cx,cy,outer
+  );
+  wound.addColorStop(0,'rgba(120,0,20,0)');
+  wound.addColorStop(.55,'rgba(120,0,20,0)');
+  wound.addColorStop(1,`rgba(150,0,25,${strength})`);
+  g.fillStyle=wound;
+  g.fillRect(0,0,W,H);
+}
   if(st==='play'){const th=E&&E.ph==='th'?.35:0,lo=lives===1?.25+.1*M.sin(tm*6):0; // focus vignette / low-life pulse
     if(th||lo){const v=g.createRadialGradient(cx,cy,M.min(W,H)*.3,cx,cy,M.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,lo?`rgba(200,20,30,${lo})`:`rgba(0,0,0,${th})`);g.fillStyle=v;g.fillRect(-20,-20,W+40,H+40)}}
   if(cfl>0){g.fillStyle='#fff';g.globalAlpha=cfl*4;g.fillRect(-20,-20,W+40,H+40);g.globalAlpha=1}
@@ -294,68 +325,36 @@ function drawEnemy(T){
 
   g.save();
 
-  // Soft shadow beneath the approaching demon
-  g.globalAlpha=.25*k;
-  g.fillStyle='#000';
-  g.beginPath();
-  g.ellipse(x,cy+sz*.78,sz*.48,sz*.12,0,0,TAU);
-  g.fill();
+if(E.ph==='gone'){
+  g.globalAlpha=1-E.sp/.4;
+}
 
-  // Atmospheric glow behind the demon
-  const halo=g.createRadialGradient(x,cy,sz*.1,x,cy,sz*1.15);
-  halo.addColorStop(0,T.ac+'44');
-  halo.addColorStop(1,T.ac+'00');
-  g.globalAlpha=.35*k;
-  g.fillStyle=halo;
-  g.beginPath();
-  g.arc(x,cy,sz*1.15,0,TAU);
-  g.fill();
+if(E.ph==='in'){
+  const k=M.min(1,E.t/E.dur);
 
-  // Drifting mist trails
-  g.strokeStyle=T.ac;
-  g.lineWidth=2;
-  for(let i=0;i<5;i++){
-    const yy=cy-sz*.6+i*sz*.3;
-    g.globalAlpha=.12*k;
-    g.beginPath();
-    g.moveTo(x-E.sx*sz*.9,yy);
-    g.quadraticCurveTo(
-      x-E.sx*sz*.35,
-      yy+M.sin(tm*4+i)*12,
-      x+E.sx*sz*.2,
-      yy
-    );
-    g.stroke();
-  }
+  // Gradually reveal and enlarge the demon
+  g.globalAlpha=.25+.75*k;
+  const scale=.88+.12*k;
 
-  // Speed lines
-  g.strokeStyle=T.ac;
-  g.lineWidth=2;
-  for(let i=0;i<8;i++){
-    g.globalAlpha=.3*k;
-    const yy=cy+(rnd()-.5)*sz*1.6;
-    const xx=x+E.sx*sz*.4;
-    g.beginPath();
-    g.moveTo(xx,yy);
-    g.lineTo(xx+E.sx*(60+rnd()*120),yy);
-    g.stroke();
-  }
+  g.translate(x,cy);
+  g.scale(scale,scale);
+  demon(0,0,sz,T);
+}else{
+  // Gentle idle breathing and floating
+  const bob=E.ph==='th'
+    ? M.sin(tm*2.6)*sz*.025
+    : 0;
 
-  // Fading afterimages
-  for(let i=1;i<=4;i++){
-    g.globalAlpha=.35*k/i;
-    demon(x+E.sx*i*sz*.22,cy,sz,T);
-  }
+  // Lunge towards the player after a missed strike
+  const lunge=attack>0?attack/.42:0;
+  const scale=1+lunge*.22;
 
-  // Brief expanding arrival ring
-  g.globalAlpha=.2*(1-k);
-  g.strokeStyle=T.a2;
-  g.lineWidth=2;
-  g.beginPath();
-  g.arc(x,cy,sz*(.6+k*.7),0,TAU);
-  g.stroke();
+  g.translate(x,cy+bob);
+  g.scale(scale,scale);
+  demon(0,0,sz,T);
+}
 
-  g.restore();
+g.restore();
 }
   g.save();
 
