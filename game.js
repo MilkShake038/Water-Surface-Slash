@@ -145,10 +145,66 @@ function demonX(k,x,y,s,T){
   }
   g.fillStyle=sk.c;g.shadowColor=sk.c;g.shadowBlur=10;eyes.forEach(e=>g.fillRect(x+e[0]*s,y+e[1]*s,s*.07,s*.04));g.shadowBlur=0;
 }
+
+function drawWaterAtmosphere(T){
+  const t=tm;
+  g.save();
+
+  // Soft, drifting water currents
+  for(let layer=0;layer<4;layer++){
+    const yBase=H*(.2+layer*.19);
+    g.beginPath();
+    for(let x=0;x<=W+8;x+=8){
+      const y=yBase
+        +Math.sin(x*.009+t*(.7+layer*.12))*13
+        +Math.sin(x*.018-t*.5)*5;
+      x===0?g.moveTo(x,y):g.lineTo(x,y);
+    }
+    g.strokeStyle='#55c9ed';
+    g.globalAlpha=.055+layer*.012;
+    g.lineWidth=1.5+layer*.35;
+    g.stroke();
+  }
+
+  // Rotating water halo around the combat area
+  const radius=Math.min(W,H)*.29;
+  g.translate(cx,cy);
+  g.rotate(t*.12);
+
+  for(let i=0;i<3;i++){
+    g.beginPath();
+    g.ellipse(0,0,radius+i*13,radius*.42+i*5,
+      i*.18,0,Math.PI*2);
+    g.strokeStyle='#76dff7';
+    g.globalAlpha=.10-i*.025;
+    g.lineWidth=2;
+    g.stroke();
+  }
+
+  // Small flowing highlights
+  for(let i=0;i<12;i++){
+    const a=t*.35+i*Math.PI*2/12;
+    const r=radius+Math.sin(t+i)*8;
+    const x=Math.cos(a)*r;
+    const y=Math.sin(a)*r*.42;
+
+    g.beginPath();
+    g.arc(x,y,1.5+(i%3),0,TAU);
+    g.fillStyle='#b8f3ff';
+    g.globalAlpha=.25;
+    g.fill();
+  }
+
+  g.restore();
+  g.globalAlpha=1;
+}
 function draw(){
   const T=TH[S.theme],bl=BLD();g.save();
   if(shake>0)g.translate((rnd()-.5)*shake,(rnd()-.5)*shake);
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,T.bg[0]);gr.addColorStop(1,T.bg[1]);g.fillStyle=gr;g.fillRect(-20,-20,W+40,H+40);
+  if(S.theme==='water'||S.theme==='dark'){
+  drawWaterAtmosphere(T);
+}
   if(T.fx==='wave'){g.strokeStyle=T.ac;g.globalAlpha=.25;g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();for(let x=0;x<=W;x+=10){const y=H*(.78+k*.07)+M.sin(x/60+tm*(1+k*.4))*8;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.globalAlpha=1}
   if(flash>0&&bolt){g.strokeStyle=T.ac;g.lineWidth=3;g.shadowColor=T.ac;g.shadowBlur=18;g.beginPath();bolt.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.shadowBlur=0}
   if(on('banner')){g.fillStyle='#c0392b';g.globalAlpha=.35;[W*.06,W*.94-24].forEach(x=>{g.fillRect(x,0,24,H*.45);g.beginPath();g.moveTo(x,H*.45);g.lineTo(x+12,H*.5);g.lineTo(x+24,H*.45);g.fill()});g.globalAlpha=1}
@@ -159,9 +215,42 @@ function draw(){
   if(st==='play'){const th=E&&E.ph==='th'?.35:0,lo=lives===1?.25+.1*M.sin(tm*6):0; // focus vignette / low-life pulse
     if(th||lo){const v=g.createRadialGradient(cx,cy,M.min(W,H)*.3,cx,cy,M.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,lo?`rgba(200,20,30,${lo})`:`rgba(0,0,0,${th})`);g.fillStyle=v;g.fillRect(-20,-20,W+40,H+40)}}
   if(cfl>0){g.fillStyle='#fff';g.globalAlpha=cfl*4;g.fillRect(-20,-20,W+40,H+40);g.globalAlpha=1}
-  for(const t of tr){const a=t.l/t.m;for(let pass=0;pass<2;pass++)for(let i=0;i<14;i++){
-    g.strokeStyle=pass?(t.x?'#ff2d6f':'#fff'):t.c;g.globalAlpha=pass?a:a*.8;
-    g.lineWidth=(M.sin(M.PI*(i+.5)/14)*t.w*(pass?.35:1))*a+1;g.lineCap='round';g.beginPath();g.moveTo(t.pts[i][0],t.pts[i][1]);g.lineTo(t.pts[i+1][0],t.pts[i+1][1]);g.stroke()}}
+  
+for(const t of tr){
+  const a=t.l/t.m;
+
+  for(let i=0;i<14;i++){
+    const wave=Math.sin(Math.PI*(i+.5)/14);
+    const width=wave*t.w*a;
+
+    // Outer coloured water glow
+    g.save();
+    g.globalAlpha=a*.32;
+    g.strokeStyle=t.c;
+    g.shadowColor=t.c;
+    g.shadowBlur=24;
+    g.lineWidth=width*1.8+2;
+    g.lineCap='round';
+    g.beginPath();
+    g.moveTo(t.pts[i][0],t.pts[i][1]);
+    g.lineTo(t.pts[i+1][0],t.pts[i+1][1]);
+    g.stroke();
+
+    // Bright inner blade trail
+    g.globalAlpha=a*.9;
+    g.strokeStyle='#e8fbff';
+    g.shadowColor='#a5edff';
+    g.shadowBlur=10;
+    g.lineWidth=width*.28+1;
+    g.beginPath();
+    g.moveTo(t.pts[i][0],t.pts[i][1]);
+    g.lineTo(t.pts[i+1][0],t.pts[i+1][1]);
+    g.stroke();
+    g.restore();
+  }
+}
+g.globalAlpha=1;
+}
   g.globalAlpha=1;
   if(sw){g.strokeStyle=T.ac;g.lineWidth=3;g.globalAlpha=.7;g.beginPath();g.moveTo(sw.x0,sw.y0);g.lineTo(sw.x1,sw.y1);g.stroke();g.globalAlpha=1}
   g.textAlign='center';g.font='700 28px system-ui,sans-serif';
