@@ -18,11 +18,14 @@ const BL=[
  {id:'mist',n:'Mist Nichirin',p:450,c:'#a5d8e8',st:'mist',d:'Pale, drifting mist trails'},
  {id:'wist',n:'Wisteria Nichirin',p:500,c:'#bd83ed',st:'flower',d:'Violet and pink petal trails'},
  {id:'eclipse',n:'Eclipse Demon Slayer',p:900,c:'#ffffff',st:'eclipse',d:'White core, crimson halo'}];
-const SK=[{id:'oni',n:'Shadow Oni',p:0,c:'#ff4040',d:'The classic horned silhouette'},
- {id:'spider',n:'Spider Mother',p:250,c:'#c79bff',d:'Six legs, six glowing eyes'},
+const SK=[
+ {id:'oni',n:'Shadow Oni',p:0,c:'#ff4040',d:'The classic horned silhouette'},
+ {id:'rui',n:'Rui',p:250,c:'#c52d4b',d:'The pale demon of the spider family'},
+ {id:'motherSpider',n:'Mother Spider',p:250,c:'#d99be9',d:'The eerie matriarch of the spider family'},
  {id:'wraith',n:'Hollow Wraith',p:350,c:'#7ee8fa',d:'Hooded phantom with a tattered hem'},
  {id:'lord',n:'Moon Lord',p:600,c:'#ffd24a',d:'Crowned warlord under a crescent halo'}];
-const EX=[{id:'spark',n:'Trail Spark Aura',p:200,c:'#ffe27a',d:'Sparks follow every slash'},
+const EX=[{
+ id:'spark',n:'Trail Spark Aura',p:200,c:'#ffe27a',d:'Sparks follow every slash'},
  {id:'banner',n:'Dojo Banner',p:150,c:'#c0392b',d:'Banners hang at the arena edges'},
  {id:'focus',n:'Focus Charm',p:300,c:'#7ee8fa',d:'+20% reaction window'}];
 
@@ -31,7 +34,12 @@ const LS='wss.v1';let db=null;try{db=JSON.parse(localStorage.getItem(LS))}catch(
 db=db||{players:{},cur:null,seen:false,set:{theme:null,mute:false,hints:true}};
 const mk=n=>({name:n,pin:'',hs:0,streak:0,coins:0,owned:['azure'],blade:'azure',skin:'oni',set:{...db.set}});
 const Auth={signIn(n,p){const ex=db.players[n];if(ex)return(!ex.pin||ex.pin===btoa(p))?ex:null;const o=mk(n);o.pin=p?btoa(p):'';return o},signOut(){}};
-let P=(db.cur&&db.players[db.cur])||mk('Guest');
+function migratePlayer(p){p.owned=Array.isArray(p.owned)?p.owned:['azure'];
+  if(p.skin==='spider')p.skin='motherSpider';
+  if(p.owned.includes('spider')){p.owned=p.owned.filter(id=>id!=='spider');if(!p.owned.includes('motherSpider')){p.owned.push('motherSpider');}}
+  return p;}
+
+let P=migratePlayer((db.cur&&db.players[db.cur])||mk('Guest'));
 const S={theme:P.set.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),mute:!!P.set.mute,hints:P.set.hints!==false,vol:{m:1,s:1,u:1,...(P.set.vol||{})}};
 function save(){try{P.set={theme:S.theme,mute:S.mute,hints:S.hints,vol:S.vol};db.set={...P.set};if(P.name!=='Guest')db.players[P.name]=P;db.cur=P.name==='Guest'?null:P.name;localStorage.setItem(LS,JSON.stringify(db))}catch(e){}}
 const has=id=>P.owned.includes(id),on=id=>has(id)&&!(P.off||[]).includes(id),BLD=()=>BL.find(b=>b.id===P.blade)||BL[0];
@@ -793,7 +801,7 @@ $('tOk').onclick=()=>{if($('tChk').checked){db.seen=true;save()}hide('tut');if(t
 $('oRe').onclick=startGame;
 const openProf=()=>{$('pInfo').innerHTML=`<p>Signed in as <b>${P.name}</b><br>High score ${P.hs} · Best streak x${P.streak} · 🪙 ${P.coins}</p>`;$('pErr').textContent='';show('prof')};
 $('bPr').onclick=$('sIn').onclick=openProf;
-function setP(p){P=p;const s=p.set||{};S.theme=s.theme&&TH[s.theme]?s.theme:S.theme;S.mute=!!s.mute;S.hints=s.hints!==false;S.vol={m:1,s:1,u:1,...(s.vol||{})};applyTheme();openProf()}
+function setP(p){P=migratePlayer(p);p=P;const s=p.set||{};S.theme=s.theme&&TH[s.theme]?s.theme:S.theme;S.mute=!!s.mute;S.hints=s.hints!==false;S.vol={m:1,s:1,u:1,...(s.vol||{})};applyTheme();openProf()}
 $('pGo').onclick=()=>{const n=$('pName').value.trim().slice(0,12);if(!n){$('pErr').textContent='Enter a callsign.';return}
   const p=Auth.signIn(n,$('pPin').value);if(!p){$('pErr').textContent='Wrong PIN for that callsign.';return}setP(p)};
 $('pGuest').onclick=()=>setP(mk('Guest'));$('pOut').onclick=()=>{Auth.signOut();setP(mk('Guest'))};
