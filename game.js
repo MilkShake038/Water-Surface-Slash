@@ -57,7 +57,7 @@ const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,cx=0,cy=0,sz=100,dpr=1;
 function resize(){dpr=M.min(2,devicePixelRatio||1);const w=$('wrap');W=w.clientWidth;H=w.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);cx=W/2;cy=H*.5;sz=M.min(W*.4,H*.28)}
 addEventListener('resize',resize);
 let cfl=0,rings=[],st='menu',E=null,score,combo,wave,lives,kills,run,hitStop=0,shake=0,tr=[],pt=[],fl=[],sw=null,flash=0,bolt=null,tm=0;
-let hurt=0,attack=0;
+let hurt=0,attack=0,hitReact=0;
 function reset(){score=0;combo=0;wave=1;lives=6;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null;hurt=0;attack=0;}reset();
 
 /* ---------- Gameplay ---------- */
@@ -100,6 +100,7 @@ function hit(t){
   coin(E.minion?1:(crit?3:1)+(combo>=5?1:0));
   if(E.minion){score+=25;coin(2);text('CLEAN MINION +25','#91e7bd',42);}
   hitStop=.05;shake=crit?20:11;sSlash();
+  hitReact=.18;
   if(crit){sCrit();cfl=.12;ring(T.a2,1100);}ring(bl.c);
   if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);
   ring(T.a2,900);}addTrail(t.a,crit);
@@ -133,6 +134,7 @@ function update(dt){
   flash=M.max(0,flash-dt);cfl=M.max(0,cfl-dt);
   hurt=M.max(0,hurt-dt);
   attack=M.max(0,attack-dt);
+  hitReact=M.max(0,hitReact-dt);
   rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});
   rings=rings.filter(r=>r.l>0);
   const sl=E&&E.ph==='th'?.4:1; // time slows while a thread is open
@@ -849,9 +851,13 @@ if(E.minion&&E.ph==='in'){
     const lunge=attack>0?attack/.42:0;
     const scale=1+lunge*.22;
 
-    g.translate(x,cy+bob);
-    g.scale(scale,scale);
-    demon(0,0,sz,T);
+    const recoil=P.skin==='rui'&&hitReact>0
+  ? M.sin(hitReact/.18*M.PI)*.12
+  : 0;
+
+g.translate(x-recoil*sz,cy+bob);
+g.scale(scale+recoil*.25,scale-recoil*.2);
+demon(0,0,sz,T);
   }
 
   g.restore();
