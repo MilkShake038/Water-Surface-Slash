@@ -112,6 +112,9 @@ if(t.a===0||t.a===180){
   E.slashPose='diagonal';
 }
 
+// Mirror diagonal cuts for Q and C
+E.slashFlip = t.a===135 || t.a===315;
+
 E.slashPoseTime=.32;
   if(crit){sCrit();cfl=.12;ring(T.a2,1100);}ring(bl.c);
   if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);
@@ -148,7 +151,6 @@ function update(dt){
   attack=M.max(0,attack-dt);
   hitReact=M.max(0,hitReact-dt);
   hitFlash=M.max(0,hitFlash-dt);
-  if(E&&E.slashPoseTime>0){E.slashPoseTime=M.max(0,E.slashPoseTime-dt);}
   rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});
   rings=rings.filter(r=>r.l>0);
   const sl=E&&E.ph==='th'?.4:1; // time slows while a thread is open
@@ -236,7 +238,7 @@ function drawDemonSprite(k, x, y, s) {
 
   const wanted = E && E.ph === 'in'
   ? 'side'
-  : E && E.slashPoseTime > 0 && E.slashPose
+  : E && E.slashPose
     ? E.slashPose
     : attack > 0
       ? 'attack'
@@ -264,10 +266,17 @@ function drawDemonSprite(k, x, y, s) {
   const h = img.naturalHeight * scale;
 
   const flip =
-  wanted === 'side' &&
   (
-    (k === 'rui' && E && E.sx === -1) ||
-    (k === 'motherSpider' && E && E.sx === 1)
+    wanted === 'side' &&
+    (
+      (k === 'rui' && E && E.sx === -1) ||
+      (k === 'motherSpider' && E && E.sx === 1)
+    )
+  ) ||
+  (
+    wanted === 'diagonal' &&
+    E &&
+    E.slashFlip
   );
 
 g.save();
