@@ -58,7 +58,7 @@ function resize(){dpr=M.min(2,devicePixelRatio||1);const w=$('wrap');W=w.clientW
 addEventListener('resize',resize);
 let cfl=0,rings=[],st='menu',E=null,score,combo,wave,lives,kills,run,hitStop=0,shake=0,tr=[],pt=[],fl=[],sw=null,flash=0,bolt=null,tm=0;
 let hurt=0,attack=0,hitReact=0;
-function reset(){score=0;combo=0;wave=1;lives=6;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null;hurt=0;attack=0;}reset();
+function reset(){score=0;combo=0;wave=1;lives=6;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null;hurt=0;attack=0;hitReact=0;}reset();
 
 /* ---------- Gameplay ---------- */
 function burst(x,y,n,c,sp=260){for(let i=0;i<n;i++){const a=rnd()*TAU,v=sp*(.3+rnd());pt.push({x,y,vx:M.cos(a)*v,vy:M.sin(a)*v,l:.6,m:.6,c,s:2+rnd()*3})}}
@@ -100,7 +100,7 @@ function hit(t){
   coin(E.minion?1:(crit?3:1)+(combo>=5?1:0));
   if(E.minion){score+=25;coin(2);text('CLEAN MINION +25','#91e7bd',42);}
   hitStop=.05;shake=crit?20:11;sSlash();
-  hitReact=.18;
+  hitReact=.26;
   if(crit){sCrit();cfl=.12;ring(T.a2,1100);}ring(bl.c);
   if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);
   ring(T.a2,900);}addTrail(t.a,crit);
@@ -851,12 +851,42 @@ if(E.minion&&E.ph==='in'){
     const lunge=attack>0?attack/.42:0;
     const scale=1+lunge*.22;
 
-    const recoil=P.skin==='rui'&&hitReact>0
-  ? M.sin(hitReact/.18*M.PI)*.12
+    // Demon-specific hit reactions
+const react=hitReact>0
+  ? M.sin((hitReact/.26)*M.PI)
   : 0;
 
-g.translate(x-recoil*sz,cy+bob);
-g.scale(scale+recoil*.25,scale-recoil*.2);
+const angle=(E.sa||0)*M.PI/180;
+
+let dx=0;
+let dy=0;
+let tilt=0;
+let sx=scale;
+let sy=scale;
+
+// Rui: strong directional recoil
+if(P.skin==='rui'&&react>0){
+  dx=-M.cos(angle)*sz*.28*react;
+  dy=M.sin(angle)*sz*.22*react;
+  tilt=-M.sin(angle)*.16*react;
+
+  sx+=.16*react;
+  sy-=.22*react;
+}
+
+// Mother Spider: startled backward shudder
+if(P.skin==='motherSpider'&&react>0){
+  dx=-M.cos(angle)*sz*.18*react;
+  dy=-sz*.13*react;
+  tilt=.12*react;
+
+  sx-=.16*react;
+  sy+=.12*react;
+}
+
+g.translate(x+dx,cy+bob+dy);
+g.rotate(tilt);
+g.scale(sx,sy);
 demon(0,0,sz,T);
   }
 
