@@ -238,9 +238,25 @@ function drawDemonSprite(k, x, y, s) {
   const w = img.naturalWidth * scale;
   const h = img.naturalHeight * scale;
 
-  g.drawImage(img, x - w / 2, y - h / 2, w, h);
+  const flip =
+  wanted === 'side' &&
+  (
+    (k === 'rui' && E && E.sx === -1) ||
+    (k === 'motherSpider' && E && E.sx === 1)
+  );
 
-  return true;
+g.save();
+
+if (flip) {
+  g.translate(x * 2, 0);
+  g.scale(-1, 1);
+}
+
+g.drawImage(img, x - w / 2, y - h / 2, w, h);
+
+g.restore();
+
+return true;
 }
 
 function drawMinion(x,y,s,T){
