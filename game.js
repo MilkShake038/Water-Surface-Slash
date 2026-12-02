@@ -186,6 +186,63 @@ function addTrail(a,crit){
   tr.push({pts,l:.35,m:.35,c:bl.c,w:(crit?30:20)*(bl.st==='flame'?1.4:1),x:bl.st==='eclipse'});
   if(on('spark'))burst(cx,cy,24,'#ffe27a',480);
 }
+
+// ---------- Image-based demon sprites ----------
+function loadDemonImage(src) {
+  const img = new Image();
+  img.src = src;
+  return img;
+}
+
+const DEMON_SPRITES = {
+  rui: {
+    front: loadDemonImage('assets/demons/rui-front.png'),
+    side: loadDemonImage('assets/demons/rui-side.png'),
+    attack: loadDemonImage('assets/demons/rui-attacking.png')
+  },
+  motherSpider: {
+    front: loadDemonImage('assets/demons/mother-spider-front.png'),
+    side: loadDemonImage('assets/demons/mother-spider-side.png'),
+    attack: loadDemonImage('assets/demons/mother-spider-attacking.png')
+  }
+};
+
+function drawDemonSprite(k, x, y, s) {
+  const poses = DEMON_SPRITES[k];
+  if (!poses) return false;
+
+  const wanted = E && E.ph === 'in'
+    ? 'side'
+    : attack > 0
+      ? 'attack'
+      : 'front';
+
+  let img = poses[wanted];
+
+  if (!img || !img.complete || !img.naturalWidth) {
+    img = poses.front;
+  }
+
+  if (!img || !img.complete || !img.naturalWidth) {
+    return false;
+  }
+
+  const maxW = s * 1.8;
+  const maxH = s * 1.9;
+
+  const scale = Math.min(
+    maxW / img.naturalWidth,
+    maxH / img.naturalHeight
+  );
+
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+
+  g.drawImage(img, x - w / 2, y - h / 2, w, h);
+
+  return true;
+}
+
 function drawMinion(x,y,s,T){
   g.save();
   g.fillStyle='#203b37';g.strokeStyle='#91e7bd';g.lineWidth=Math.max(2,s*.025);g.lineJoin='round';
@@ -494,12 +551,16 @@ function demon(x,y,s,T){
   const k=P.skin||'oni';
 
 if(k==='motherSpider'){
-  drawMotherSpider(x,y,s,T);
+  if(!drawDemonSprite(k,x,y,s)) {
+    drawMotherSpider(x,y,s,T);
+  }
   return;
 }
 
 if(k==='rui'){
-  drawRui(x,y,s,T);
+  if(!drawDemonSprite(k,x,y,s)) {
+    drawRui(x,y,s,T);
+  }
   return;
 }
   if(k!=='oni')return demonX(k,x,y,s,T);
