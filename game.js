@@ -102,6 +102,17 @@ function hit(t){
   hitStop=.05;shake=crit?20:11;sSlash();
   hitReact=.26;
   hitFlash=.14;
+
+// Select the matching directional slash pose
+if(t.a===0||t.a===180){
+  E.slashPose='horizontal';
+}else if(t.a===90||t.a===270){
+  E.slashPose='vertical';
+}else{
+  E.slashPose='diagonal';
+}
+
+E.slashPoseTime=.32;
   if(crit){sCrit();cfl=.12;ring(T.a2,1100);}ring(bl.c);
   if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);
   ring(T.a2,900);}addTrail(t.a,crit);
@@ -137,6 +148,7 @@ function update(dt){
   attack=M.max(0,attack-dt);
   hitReact=M.max(0,hitReact-dt);
   hitFlash=M.max(0,hitFlash-dt);
+  if(E&&E.slashPoseTime>0){E.slashPoseTime=M.max(0,E.slashPoseTime-dt);}
   rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});
   rings=rings.filter(r=>r.l>0);
   const sl=E&&E.ph==='th'?.4:1; // time slows while a thread is open
@@ -202,12 +214,19 @@ const DEMON_SPRITES = {
   rui: {
     front: loadDemonImage('assets/demons/rui-front.png'),
     side: loadDemonImage('assets/demons/rui-side.png'),
-    attack: loadDemonImage('assets/demons/rui-attacking.png')
+    attack: loadDemonImage('assets/demons/rui-attacking.png'),
+    horizontal: loadDemonImage('assets/demons/rui-horizontal-slice.png'),
+    vertical: loadDemonImage('assets/demons/rui-vertical-slice.png'),
+    diagonal: loadDemonImage('assets/demons/rui-diagonal-slice.png')
   },
+
   motherSpider: {
     front: loadDemonImage('assets/demons/mother-spider-front.png'),
     side: loadDemonImage('assets/demons/mother-spider-side.png'),
-    attack: loadDemonImage('assets/demons/mother-spider-attacking.png')
+    attack: loadDemonImage('assets/demons/mother-spider-attacking.png'),
+    horizontal: loadDemonImage('assets/demons/mother-spider-horizontal-slice.png'),
+    vertical: loadDemonImage('assets/demons/mother-spider-vertical-slice.png'),
+    diagonal: loadDemonImage('assets/demons/mother-spider-diagonal-slice.png')
   }
 };
 
@@ -216,7 +235,9 @@ function drawDemonSprite(k, x, y, s) {
   if (!poses) return false;
 
   const wanted = E && E.ph === 'in'
-    ? 'side'
+  ? 'side'
+  : E && E.slashPoseTime > 0 && E.slashPose
+    ? E.slashPose
     : attack > 0
       ? 'attack'
       : 'front';
