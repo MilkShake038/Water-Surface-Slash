@@ -103,13 +103,24 @@ function hit(t){
   hitReact=.26;
   hitFlash=.14;
 
-// Select the matching directional slash pose
-if(t.a===0||t.a===180){
-  E.slashPose='horizontal';
-}else if(t.a===90||t.a===270){
-  E.slashPose='vertical';
+// Only the finishing slash gets a cut pose
+const hasMoreHits = E.th
+  .slice(E.i + 1)
+  .some(thread => !thread.f);
+
+if(hasMoreHits){
+  E.slashPose=null;
+  E.slashFlip=false;
 }else{
-  E.slashPose='diagonal';
+  if(t.a===0||t.a===180){
+    E.slashPose='horizontal';
+  }else if(t.a===90||t.a===270){
+    E.slashPose='vertical';
+  }else{
+    E.slashPose='diagonal';
+  }
+
+  E.slashFlip=t.a===135||t.a===315;
 }
 
 // Mirror diagonal cuts for Q and C
