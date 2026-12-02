@@ -57,8 +57,8 @@ const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,cx=0,cy=0,sz=100,dpr=1;
 function resize(){dpr=M.min(2,devicePixelRatio||1);const w=$('wrap');W=w.clientWidth;H=w.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);cx=W/2;cy=H*.5;sz=M.min(W*.4,H*.28)}
 addEventListener('resize',resize);
 let cfl=0,rings=[],st='menu',E=null,score,combo,wave,lives,kills,run,hitStop=0,shake=0,tr=[],pt=[],fl=[],sw=null,flash=0,bolt=null,tm=0;
-let hurt=0,attack=0,hitReact=0;
-function reset(){score=0;combo=0;wave=1;lives=6;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null;hurt=0;attack=0;hitReact=0;}reset();
+let hurt=0,attack=0,hitReact=0,hitFlash=0;
+function reset(){score=0;combo=0;wave=1;lives=6;kills=0;run={maxCombo:0,coins:0,slashes:0,hits:0,miss:0};tr=[];pt=[];fl=[];rings=[];E=null;hurt=0;attack=0;hitReact=0;hitFlash=0}reset();
 
 /* ---------- Gameplay ---------- */
 function burst(x,y,n,c,sp=260){for(let i=0;i<n;i++){const a=rnd()*TAU,v=sp*(.3+rnd());pt.push({x,y,vx:M.cos(a)*v,vy:M.sin(a)*v,l:.6,m:.6,c,s:2+rnd()*3})}}
@@ -101,6 +101,7 @@ function hit(t){
   if(E.minion){score+=25;coin(2);text('CLEAN MINION +25','#91e7bd',42);}
   hitStop=.05;shake=crit?20:11;sSlash();
   hitReact=.26;
+  hitFlash=.14;
   if(crit){sCrit();cfl=.12;ring(T.a2,1100);}ring(bl.c);
   if(combo%5===0){text('COMBO x'+combo+'!',T.a2,-44);
   ring(T.a2,900);}addTrail(t.a,crit);
@@ -135,6 +136,7 @@ function update(dt){
   hurt=M.max(0,hurt-dt);
   attack=M.max(0,attack-dt);
   hitReact=M.max(0,hitReact-dt);
+  hitFlash=M.max(0,hitFlash-dt);
   rings.forEach(r=>{r.l-=dt;r.r+=dt*r.v});
   rings=rings.filter(r=>r.l>0);
   const sl=E&&E.ph==='th'?.4:1; // time slows while a thread is open
@@ -890,7 +892,32 @@ g.scale(sx,sy);
 demon(0,0,sz,T);
   }
 
+    g.restore();
+
+// Brief impact flash around the demon
+if(hitFlash>0 && E.ph!=='dead'){
+  const power=hitFlash/.14;
+  const radius=sz*(.65+(1-power)*.35);
+
+  g.save();
+  g.globalAlpha=power*.55;
+
+  const glow=g.createRadialGradient(
+    x,cy,0,
+    x,cy,radius
+  );
+
+  glow.addColorStop(0,'rgba(255,255,255,.95)');
+  glow.addColorStop(.35,'rgba(255,245,220,.65)');
+  glow.addColorStop(1,'rgba(255,255,255,0)');
+
+  g.fillStyle=glow;
+  g.beginPath();
+  g.arc(x,cy,radius,0,TAU);
+  g.fill();
+
   g.restore();
+}
 
 // Minion identification
 if(E.minion&&E.ph!=='gone'&&E.ph!=='dead'){
