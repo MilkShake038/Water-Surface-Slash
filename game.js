@@ -996,7 +996,54 @@ if(E.ph!=='th')return;
   const r=t.a*M.PI/180;
   const d=[M.cos(r),-M.sin(r)];
   const n=[-d[1],d[0]];
-  const L=sz*1.05;
+    const L=sz*1.05;
+
+  // Rui's spider web mesh
+  if(E.th.some(q=>q.silk)&&E.th.length>=2){
+    const first=E.th.find(q=>q.silk);
+    const second=E.th.filter(q=>q.silk)[1];
+
+    const start=first.a;
+    const gap=(second.a-start+360)%360;
+
+    g.save();
+    g.strokeStyle='#ffd9ea';
+    g.shadowColor='#ff80b5';
+    g.shadowBlur=9;
+    g.globalAlpha=.72;
+    g.lineWidth=1.5;
+
+    // Curved web strands connecting Rui's silk
+    [.28,.46,.64,.82,1].forEach(size=>{
+      g.beginPath();
+      g.arc(
+        cx,cy,L*size,
+        -start*M.PI/180,
+        -(start+gap)*M.PI/180,
+        true
+      );
+      g.stroke();
+    });
+
+    // Fine connecting spokes
+    [.25,.5,.75].forEach(part=>{
+      const a=start+gap*part;
+      const r=-a*M.PI/180;
+
+      g.beginPath();
+      g.moveTo(
+        cx+M.cos(r)*L*.2,
+        cy+M.sin(r)*L*.2
+      );
+      g.lineTo(
+        cx+M.cos(r)*L*1.03,
+        cy+M.sin(r)*L*1.03
+      );
+      g.stroke();
+    });
+
+    g.restore();
+  }
 
   g.lineCap='round';
 
