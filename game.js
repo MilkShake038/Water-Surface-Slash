@@ -72,7 +72,21 @@ function spawn(){
   for(let i=0;i<n;i++){let a;do{a=(rnd()*8|0)*45}while(a===last);last=a;th.push({a,f:false,el:0,W:0});}
   if(!minion&&wave>=5&&rnd()<.4){th.splice(rnd()*(th.length+1)|0,0,{a:(rnd()*8|0)*45,f:true,el:0,W:0});}
   const base=M.max(.55,1.5-.1*(wave-1))*(on('focus')?1.2:1);
-  th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
+
+// Rui's special attack: Silk Split
+const ruiSilk =
+  !minion &&
+  P.skin==='rui' &&
+  wave>=2 &&
+  rnd()<.22;
+
+if(ruiSilk){
+  const a=(rnd()*8|0)*45;
+  const gaps=[45,90,135];
+  const b=(a+gaps[rnd()*gaps.length|0])%360;
+  th.length=0;
+  th.push({a,f:false,el:0,W:base,silk:true},{a:b,f:false,el:0,W:base*.85,silk:true});}
+th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
   E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion};
 
   // Secret companion: only regular demons can have one
@@ -85,6 +99,7 @@ function spawn(){
   }],
   i:0,hit:0,sp:0,sa:0,
   minion:false,
+ E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion,ruiSilk};
 };
     E.partnerFade=0;}
   burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
@@ -132,9 +147,15 @@ E.slashPoseTime=.32;
   ring(T.a2,900);}addTrail(t.a,crit);
   burst(cx,cy,crit?40:22,bl.c,crit?420:300);
   text(crit?'CRITICAL!':'Clean',crit?T.a2:T.ac);
-  E.hit++;E.sa=t.a;
-  next();
-}
+  if(t.silk){
+  t.hit=true;
+  if(E.ruiSilk &&
+    E.th.filter(q=>q.silk).every(q=>q.hit)
+  ){score+=75;coin(2);text('SILK SEVERED +75','#ffb6cf',42);}}
+ 
+E.hit++;
+E.sa=t.a;
+next();}
 function miss(msg){
   lives=M.max(0,lives-(E&&E.minion?1:2));combo=0;run.miss++;sMiss();shake=14;hurt=.8;attack=.42;
   ring('#e0483a',420);burst(cx,cy,14,'#c0392b',180);text(E&&E.minion?msg+' · ½ HEART':msg,'#e0483a');
