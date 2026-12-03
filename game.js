@@ -1106,10 +1106,20 @@ cv.addEventListener('pointermove',e=>{if(sw){[sw.x1,sw.y1]=pos(e)}});
 cv.addEventListener('pointerup',e=>{if(!sw)return;const[x,y]=pos(e),dx=x-sw.x0,dy=y-sw.y0;sw=null;
   if(M.hypot(dx,dy)>30)attempt((M.atan2(-dy,dx)*180/M.PI+360)%360)});
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
-  if(k===' '){e.preventDefault();if(st==='over')startGame();else if(st==='menu'&&!$('start').classList.contains('hid'))$('sGo').click();return}
-  if(k==='escape'||k==='p'){if(anyOpen())document.querySelectorAll('.modal:not(.hid):not(#start):not(#over)').forEach(m=>hide(m.id));else if(st==='play')show('pause');return}
-  if(k in KEYS){e.preventDefault();au();attempt(KEYS[k])}});
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();if(st==='over'){startGame();}
+    else if(st==='menu'&&!$('start').classList.contains('hid')){$('sGo').click();}
+    else if(st==='play'){show('pause');}
+    else if(st==='pause'&&!$('pause').classList.contains('hid')){hide('pause');}
+    return;}
+  if(k==='escape'||k==='p'){
+    if(anyOpen()){
+      document.querySelectorAll('.modal:not(.hid):not(#start):not(#over)')
+        .forEach(m=>hide(m.id));}
+    else if(st==='play'){show('pause');}
+   return;}
+  if(k in KEYS){e.preventDefault();au();attempt(KEYS[k]);}});
 
 /* ---------- UI: modals, themes, profile, store ---------- */
 const anyOpen=()=>document.querySelector('.modal:not(.hid):not(#start):not(#over)');
@@ -1128,6 +1138,7 @@ $('sTut').onclick=()=>{tutGo=false;show('tut')};let tutGo=false;
 $('sGo').onclick=()=>{au();if(!db.seen){tutGo=true;show('tut')}else startGame()};
 $('tOk').onclick=()=>{if($('tChk').checked){db.seen=true;save()}hide('tut');if(tutGo){tutGo=false;startGame()}};
 $('oRe').onclick=startGame;
+$('oHome').onclick=home;
 const openProf=()=>{$('pInfo').innerHTML=`<p>Signed in as <b>${P.name}</b><br>High score ${P.hs} · Best streak x${P.streak} · 🪙 ${P.coins}</p>`;$('pErr').textContent='';show('prof')};
 $('bPr').onclick=$('sIn').onclick=openProf;
 function setP(p){P=migratePlayer(p);p=P;const s=p.set||{};S.theme=s.theme&&TH[s.theme]?s.theme:S.theme;S.mute=!!s.mute;S.hints=s.hints!==false;S.vol={m:1,s:1,u:1,...(s.vol||{})};applyTheme();openProf()}
