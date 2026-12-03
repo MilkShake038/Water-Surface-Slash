@@ -1017,13 +1017,17 @@ if(E.ph!=='th')return;
 
     g.stroke();
   }else{
-    const spider=E.kind==='motherSpider';
-    const rui=E.kind==='rui';
-   
-    g.strokeStyle=spider?'#d99be9':rui?'#c52d4b':T.ac;
-    g.shadowColor=g.strokeStyle;
-    g.shadowBlur=18;
-    g.lineWidth=(spider?4:rui?2.2:3)+(1-p)*2;
+    const silk=!!t.silk;
+const spider=P.skin==='motherSpider';
+const rui=P.skin==='rui';
+
+g.strokeStyle=silk?'#ffb6cf':
+  spider?'#d99be9':
+  rui?'#c52d4b':T.ac;
+
+g.shadowColor=silk?'#ff4f91':g.strokeStyle;
+g.shadowBlur=silk?24:18;
+g.lineWidth=(silk?3.5:spider?4:rui?2.2:3)+(1-p)*2;
 
     const v=M.sin(tm*70)*p*6;
     const tipX=cx+d[0]*L;
