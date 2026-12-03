@@ -1080,14 +1080,38 @@ g.lineWidth=(silk?3.5:spider?4:rui?2.2:3)+(1-p)*2;
     const tipX=cx+d[0]*L;
     const tipY=cy+d[1]*L;
 
-    // Direction line
-    g.beginPath();
-    g.moveTo(cx-d[0]*L,cy-d[1]*L);
-    g.quadraticCurveTo(
-      cx+n[0]*v,cy+n[1]*v,
-      tipX,tipY
-    );
-    g.stroke();
+    // Direction line — layered spider silk
+g.beginPath();
+g.moveTo(cx-d[0]*L,cy-d[1]*L);
+g.quadraticCurveTo(
+  cx+n[0]*v,cy+n[1]*v,
+  tipX,tipY
+);
+
+// Soft outer glow
+if(silk){
+  g.strokeStyle='#ff80b5';
+  g.lineWidth=7;
+  g.shadowColor='#ff4f91';
+  g.shadowBlur=20;
+  g.globalAlpha=.35;
+  g.stroke();
+
+  // Pink silk body
+  g.strokeStyle='#ffb6cf';
+  g.lineWidth=3;
+  g.globalAlpha=1;
+  g.shadowBlur=8;
+  g.stroke();
+
+  // Fine pale centre
+  g.strokeStyle='#fff4fa';
+  g.lineWidth=1;
+  g.shadowBlur=3;
+  g.stroke();
+}else{
+  g.stroke();
+}
 
     // Tiny arrowhead
     const al=10,aw=6;
