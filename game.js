@@ -821,7 +821,7 @@ function drawEnemy(T){
       g.globalAlpha=.28;
       g.shadowColor=TH[S.theme].ac;
       g.shadowBlur=16;
-      g.translate(cx+sz*.2,cy-sz*.04);
+    if(P.skin!=='rui'&&P.skin!=='motherSpider'){g.translate(n[0]*k*50,n[1]*k*50);}  // Keep detailed spider demon sprites aligned while splitting
       g.scale(.9,.9);
       demon(0,0,sz,T);
       g.restore();}
