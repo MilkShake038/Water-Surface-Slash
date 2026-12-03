@@ -821,7 +821,6 @@ function drawEnemy(T){
       g.globalAlpha=.28;
       g.shadowColor=TH[S.theme].ac;
       g.shadowBlur=16;
-    if(P.skin!=='rui'&&P.skin!=='motherSpider'){g.translate(n[0]*k*50,n[1]*k*50);}  // Keep detailed spider demon sprites aligned while splitting
       g.scale(.9,.9);
       demon(0,0,sz,T);
       g.restore();}
@@ -842,7 +841,7 @@ function drawEnemy(T){
       g.lineTo(cx-d[0]*B+n[0]*B,cy-d[1]*B+n[1]*B);
       g.closePath();
       g.clip();
-      g.translate(n[0]*k*50,n[1]*k*50);
+      if(P.skin!=='rui'&&P.skin!=='motherSpider'){g.translate(n[0]*k*50,n[1]*k*50);}  // Only simpler demon skins drift apart
       demon(cx,cy,sz,T);
       g.restore();
     });
