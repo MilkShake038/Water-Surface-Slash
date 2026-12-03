@@ -64,44 +64,41 @@ function reset(){score=0;combo=0;wave=1;lives=6;kills=0;run={maxCombo:0,coins:0,
 function burst(x,y,n,c,sp=260){for(let i=0;i<n;i++){const a=rnd()*TAU,v=sp*(.3+rnd());pt.push({x,y,vx:M.cos(a)*v,vy:M.sin(a)*v,l:.6,m:.6,c,s:2+rnd()*3})}}
 const text=(t,c,dy=0)=>fl.push({x:cx,y:cy-sz*1.05+dy,t:0,s:t,c});
 const ring=(c,v=700,x=cx,y=cy)=>rings.push({x,y,r:10,v,l:.5,m:.5,c}); // expanding shockwave
+
 function spawn(){
   const minion=kills>=3&&(kills===3||rnd()<.25);
   const n=minion?1:(wave>=3&&rnd()<.7?2+(rnd()<.4?1:0):1);
   const th=[];
   let last=-1;
+ 
   for(let i=0;i<n;i++){let a;do{a=(rnd()*8|0)*45}while(a===last);last=a;th.push({a,f:false,el:0,W:0});}
   if(!minion&&wave>=5&&rnd()<.4){th.splice(rnd()*(th.length+1)|0,0,{a:(rnd()*8|0)*45,f:true,el:0,W:0});}
   const base=M.max(.55,1.5-.1*(wave-1))*(on('focus')?1.2:1);
 
-// Rui's special attack: Silk Split
-const ruiSilk =
-  !minion &&
-  P.skin==='rui' &&
-  wave>=2 &&
-  rnd()<.22;
+  // Rui's special attack: Silk Split
+  const ruiSilk=
+    !minion&&
+    P.skin==='rui'&&
+    wave>=2&&
+    rnd()<.22;
 
-if(ruiSilk){
-  const a=(rnd()*8|0)*45;
-  const gaps=[45,90,135];
-  const b=(a+gaps[rnd()*gaps.length|0])%360;
-  th.length=0;
-  th.push({a,f:false,el:0,W:base,silk:true},{a:b,f:false,el:0,W:base*.85,silk:true});}
-th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
-  E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion};
+  if(ruiSilk){
+    const a=(rnd()*8|0)*45;
+    const gaps=[45,90,135];
+    const b=(a+gaps[rnd()*gaps.length|0])%360;
+    th.length=0;
+    th.push({a,f:false,el:0,W:base,silk:true},{a:b,f:false,el:0,W:base*.85,silk:true});}
+  th.forEach((t,i)=>{t.W=minion?M.max(.55,base*.68):base*(i?.85:1);});
 
-  // Secret companion: only regular demons can have one
+  E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion,ruiSilk};
+
+  // Secret companion
   if(!minion&&wave>=3&&rnd()<.25){
-    let a;do{a=(rnd()*8|0)*45}while(a===th[0].a);
-    E.partner={
-  th:[{
-    a,f:false,el:0,
-    W:M.max(.55,base*.78)
-  }],
-  i:0,hit:0,sp:0,sa:0,
-  minion:false,
- E={ph:'in',t:0,dur:M.max(.3,(minion?.55:.8)-.05*wave),sx:rnd()<.5?-1:1,th,i:0,hit:0,sp:0,sa:0,minion,ruiSilk};
-};
+    let a;
+    do{a=(rnd()*8|0)*45}while(a===th[0].a);
+    E.partner={th:[{a,f:false,el:0,W:M.max(.55,base*.78)}],i:0,hit:0,sp:0,sa:0,minion:false};
     E.partnerFade=0;}
+ 
   burst(cx+E.sx*W*.5,cy,16,minion?'#91e7bd':TH[S.theme].ac,200);}
 function next(){E.i++;if(E.i>=E.th.length){E.sp=0;if(E.hit>0){E.ph='dead';kills++;burst(cx,cy,30,BLD().c,520);ring(BLD().c,500,cx,cy+sz*.9);if(kills%5===0){wave++;const b=5+wave;coin(b);text('WAVE '+wave+'  +'+b+'🪙',TH[S.theme].a2)}}else E.ph='gone'}else sTense()}
 function coin(n){P.coins+=n;run.coins+=n;sCoin()}
